@@ -115,35 +115,44 @@ Incluye al **técnico local** y a la **autoridad remota vía WLAN**.
 ```
 @startuml
 left to right direction
+title Casos de Uso - Sistema IoT de Alerta Temprana ante Deslizamientos
 
 actor "Técnico / Usuario local" as Usuario
-actor "Autoridad Local\n(PC/Móvil en WLAN)" as Autoridad
+actor "Autoridad Local o Remota\n(PC/Móvil en WLAN o Internet)" as Autoridad
+actor "Plataforma IoT\n(Ubidots)" as Plataforma
+actor "Módulo IA\n(Gemini API)" as IA
 
 rectangle "Sistema de Alerta Temprana" {
   usecase "Leer sensores" as UC1
-  usecase "Evaluar condiciones" as UC2
-  usecase "Activar alerta" as UC3
-  usecase "Desactivar alerta\n(local o remoto)" as UC4
-  usecase "Visualizar tablero de control" as UC5
-  usecase "Consultar históricos" as UC6
+  usecase "Evaluar condiciones y activar alerta" as UC2
+  usecase "Desactivar alerta\n(local o remoto)" as UC3
+  usecase "Transmitir datos vía MQTT" as UC4
+  usecase "Visualizar tablero local\n(Servidor web embebido)" as UC5
+  usecase "Visualizar tablero global\n(Plataforma IoT)" as UC6
+  usecase "Generar predicción o recomendación" as UC7
+  usecase "Consultar históricos de variables" as UC8
 }
 
 Usuario --> UC1
 Usuario --> UC2
 Usuario --> UC3
-Usuario --> UC4
+Usuario --> UC5
 
-Autoridad --> UC5
+Autoridad --> UC3
 Autoridad --> UC6
-Autoridad --> UC4
+Autoridad --> UC8
 
-UC3 .> UC1 : <<include>>
-UC3 .> UC2 : <<include>>
+UC4 .> UC1 : <<include>>
 UC4 .> UC2 : <<include>>
-UC5 .> UC1 : <<include>>
+UC6 .> UC4 : <<include>>
+UC6 .> UC8 : <<include>>
+UC7 .> UC6 : <<extend>>
+
+Plataforma --> UC7
+IA --> UC7
+
 @enduml
 ```
-
 ### Diagrama de Actividades
 
 Ahora contempla el **envío de datos al tablero** y la **desactivación remota**.
