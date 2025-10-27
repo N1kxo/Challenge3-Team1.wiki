@@ -158,29 +158,35 @@ IA --> UC7
 Ahora contempla el **envío de datos al tablero** y la **desactivación remota**.
 
 ```
-@startuml 
-start 
+@startuml
+title Diagrama de Actividades - Sistema IoT de Alerta Temprana
 
-:Leer sensores; 
-:Aplicar lógica de fusión; 
-if (¿≥2 condiciones críticas?) then (Sí) 
-  :Activar alerta local (buzzer, LED, pantalla); 
-  :Enviar estado al servidor web; 
-else (No) 
-  :Continuar monitoreo; 
+start
+:Leer sensores (humedad, inclinación, lluvia);
+:Aplicar lógica de fusión;
+
+if (¿≥ 2 condiciones críticas?) then (Sí)
+  :Activar alerta local (buzzer, LED, pantalla);
+else (No)
+  :Continuar monitoreo;
 endif
 
-:Actualizar tablero de control con datos; 
+:Enviar datos al Gateway IoT (MQTT);
+:Guardar datos en base de datos local (SQLite);
+:Publicar datos a la Plataforma IoT (MQTT);
+:Actualizar tablero local y global;
+
+:Solicitar predicción o recomendación al módulo IA;
+:Recibir resultado IA (recomendación/predicción);
 
 if (¿Autoridad desactiva alerta?) then (Sí)
-  :Desactivar alerta remotamente; 
-else (No) 
-  :Mantener alerta activa; 
-endif 
+  :Desactivar alerta local y remota;
+else (No)
+  :Mantener alerta activa;
+endif
 
-stop 
+stop
 @enduml
-
 ```
 
 ### Diagrama de Secuencia
