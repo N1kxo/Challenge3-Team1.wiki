@@ -90,8 +90,7 @@ El sistema se divide en cinco módulos principales:
 
 ## Diagrama de Secuencia
 
-<img width="1142" height="651" alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/b318e788-0183-4a4a-a11f-6d02ba3c4851" />
-
+<img width="1639" height="743" alt="image" src="https://github.com/user-attachments/assets/57309b76-b559-4adf-b916-3ef27de86cb8" />
 ## Diagrama de Componentes
 
 <img width="1312" height="402" alt="image" src="https://github.com/user-attachments/assets/a6a33a53-38a0-4a6d-9362-c531d25eca0c" />
