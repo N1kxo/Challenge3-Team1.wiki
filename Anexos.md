@@ -238,47 +238,47 @@ Ahora se añade explícitamente el **servidor web embebido** y **cliente en WLAN
 
 ```
 @startuml
-package "Sistema de Alerta Temprana" {
-  
-  [Microcontrolador ESP32] as MCU
-  [Módulo Sensores] as Sensores
-  [Módulo Actuadores] as Actuadores
-  [Módulo Alimentación] as Alimentacion
-  [Servidor Web Embebido\n(Tablero de Control)] as Web
+title Diagrama de Componentes - Sistema IoT de Alerta Temprana
 
-  component "Sensor de Inclinación y Vibración\n(MPU6050)" as SensorMPU
-  component "Sensor de Humedad\n(Capacitivo)" as SensorHum
-  component "Sensor de Lluvia\n(MH-RD)" as SensorLluvia
-
-  component "Buzzer" as Buzzer
-  component "Luz LED" as LED
-  component "Pantalla LCD/OLED" as Pantalla
+package "Dispositivo IoT (ESP32)" {
+  [Módulo Sensores]
+  [Lógica de Fusión]
+  [Servidor Web Embebido (Tablero Local)]
+  [Actuadores (Buzzer/LED/Pantalla)]
 }
 
-actor "Autoridad Local\n(PC/Móvil en WLAN)" as Autoridad
+package "Gateway IoT (Raspberry Pi)" {
+  [Broker MQTT Local (Mosquitto)]
+  [Base de Datos SQLite]
+}
 
-' Conexiones sensores → MCU
-SensorMPU --> MCU
-SensorHum --> MCU
-SensorLluvia --> MCU
+package "Plataforma IoT (Ubidots)" {
+  [Dashboard Global]
+  [Gestión de alertas]
+  [API MQTT/HTTP]
+}
 
-' Conexiones MCU → Actuadores
-MCU --> Buzzer
-MCU --> LED
-MCU --> Pantalla
+package "Módulo de Inteligencia Artificial" {
+  [Motor de Predicción / Recomendación (Gemini API)]
+}
 
-' MCU → Web
-MCU --> Web
-Autoridad --> Web
+actor "Autoridad Local o Remota\n(PC/Móvil)" as Autoridad
 
-' Alimentación
-Alimentacion --> MCU
-Alimentacion --> Buzzer
-Alimentacion --> LED
-Alimentacion --> Sensores
+' Conexiones
+[Módulo Sensores] --> [Lógica de Fusión]
+[Lógica de Fusión] --> [Actuadores (Buzzer/LED/Pantalla)]
+[Lógica de Fusión] --> [Servidor Web Embebido (Tablero Local)]
+[Lógica de Fusión] --> [Broker MQTT Local (Mosquitto)] : MQTT Publish
+[Broker MQTT Local (Mosquitto)] --> [Base de Datos SQLite]
+[Broker MQTT Local (Mosquitto)] --> [Plataforma IoT (Ubidots)] : MQTT Transfer
+
+[Plataforma IoT (Ubidots)] --> [Motor de Predicción / Recomendación (Gemini API)] : Request
+[Motor de Predicción / Recomendación (Gemini API)] --> [Plataforma IoT (Ubidots)] : Response
+
+Autoridad --> [Servidor Web Embebido (Tablero Local)]
+Autoridad --> [Plataforma IoT (Ubidots)]
 
 @enduml
-
 ```
 
 ## Datasheets y Guías electrónica
