@@ -86,7 +86,7 @@ El sistema se divide en cinco módulos principales:
 
 ## Diagrama de Actividades
 
-<img width="458" height="533" alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/2f722082-9e33-4561-baa6-4b4d2adeab1a" />
+<img width="509" height="786" alt="image" src="https://github.com/user-attachments/assets/4807c3e4-bf33-42e3-a024-da0333b6848b" />
 
 ## Diagrama de Secuencia
 
