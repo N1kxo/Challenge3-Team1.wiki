@@ -82,7 +82,7 @@ El sistema se divide en cinco módulos principales:
 
 ## Diagrama de Caso de Uso
 
-<img width="531" height="495" alt="Diagrama de Caso de Uso" src="https://github.com/user-attachments/assets/22063423-b353-491e-8b60-1b57c4b1f8ef" />
+<img width="644" height="910" alt="image" src="https://github.com/user-attachments/assets/fcb5b3f3-edb1-4bd1-b2ac-97f06f7a6b62" />
 
 ## Diagrama de Actividades
 
