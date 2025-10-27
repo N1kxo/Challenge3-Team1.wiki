@@ -195,34 +195,41 @@ Incluye la interacción con el **servidor web embebido** y la **autoridad en WLA
 
 ```
 @startuml
+title Diagrama de Secuencia - Flujo IoT Completo
+
 actor "Técnico local" as Usuario
-actor "Autoridad Local\n(vía WLAN)" as Autoridad
+actor "Autoridad Local/Remota" as Autoridad
 participant "Sensores" as Sensores
-participant "Microcontrolador\n(Lógica de fusión)" as MCU
+participant "ESP32\n(Lógica de fusión)" as MCU
+participant "Gateway IoT\n(Raspberry Pi)" as Gateway
+participant "Broker MQTT" as Broker
+participant "Plataforma IoT\n(Ubidots)" as Nube
+participant "Módulo IA\n(Gemini)" as IA
 participant "Actuadores\n(Buzzer/LED/Pantalla)" as Actuadores
-participant "Servidor Web Embebido\n(Tablero de Control)" as Web
 
 Usuario -> Sensores : Inicia monitoreo
-Sensores -> MCU : Envía datos (humedad, inclinación, lluvia, vibración)
-MCU -> MCU : Evaluar condiciones críticas
+Sensores -> MCU : Envía datos (humedad, inclinación, lluvia)
+MCU -> MCU : Evalúa condiciones críticas
 
 alt Condiciones críticas
-    MCU -> Actuadores : Activar alerta local
-    Actuadores -> Usuario : Señales visuales/sonoras
-    MCU -> Web : Publicar estado de alerta
-    Web -> Autoridad : Notificar evento en tablero
+  MCU -> Actuadores : Activar alerta local
+  MCU -> Gateway : Publica datos MQTT
+  Gateway -> Broker : Almacena en base local
+  Broker -> Nube : Reenvía datos MQTT
+  Nube -> IA : Solicita predicción/recomendación
+  IA --> Nube : Envia resultado IA
+  Nube -> Autoridad : Notificación en tablero global
 else Condiciones normales
-    MCU -> Actuadores : Estado normal
-    MCU -> Web : Actualizar datos de sensores
+  MCU -> Gateway : Publica datos normales
+  Gateway -> Broker : Actualiza BD local
+  Broker -> Nube : Envía actualización
 end
 
-Autoridad -> Web : Consulta tablero
-Autoridad -> Web : Desactiva alerta
-Web -> MCU : Comando desactivar
+Autoridad -> Nube : Consulta tablero o desactiva alerta
+Nube -> MCU : Envía comando de desactivación
 MCU -> Actuadores : Apagar señales
 
 @enduml
-
 ```
 
 ### Diagrama de Componentes
