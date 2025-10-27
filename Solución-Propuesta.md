@@ -30,7 +30,7 @@ Temporales:
 
 Diagrama de bloques de hardware y software:
 
-<img width="2000" height="2000" alt="image" src="https://github.com/user-attachments/assets/c60ba6b7-48ac-493f-8595-81cf25a90d03" />
+<img width="2058" height="1332" alt="image" src="https://github.com/user-attachments/assets/8b3e4273-3943-4574-93c4-ac0c4a1a2973" />
 
 Descripción:
 - Sensores: MPU6050 para inclinación y vibración, HW-080 para humedad de suelo, MH-RD para lluvia [10], [11].  
