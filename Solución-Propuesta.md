@@ -114,7 +114,8 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 
 ### c. Diagrama de secuencia (flujo de comunicación MQTT)
 
-> 
+> <img alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/baeebc67-b826-49aa-b842-0c7aa64e50b0" />
+
 
 ### d. Diagrama de componentes
 
