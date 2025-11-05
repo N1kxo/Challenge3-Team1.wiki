@@ -136,7 +136,7 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 - **Protocolo IoT:** MQTT v3.1.1.  
 - **Bases de datos:** SQLite3 (local).  
 - **Gestión de tareas:** FreeRTOS en microcontrolador.  
-- **Nube:** Ubidots Industrial API MQTT.  
+- **Nube:** Ubidots STEM API MQTT.  
 - **Inteligencia artificial:** Google Gemini API.
 
 ---
