@@ -104,7 +104,8 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 
 ### a. Diagrama de casos de uso
 
-> 
+> <img alt="Diagrama de casos de uso" src="https://github.com/user-attachments/assets/5e4d787e-7d88-4df5-ae84-a2725c6e9028" />
+
 
 ### b. Diagrama de clases
 
