@@ -106,22 +106,22 @@ Todos estos criterios aseguran un funcionamiento continuo dentro del sistema IoT
 
 # Diagramas UML
 
-## a. Diagrama de casos de uso
+## Diagrama de casos de uso
 
 > <img alt="Diagrama de casos de uso" src="https://github.com/user-attachments/assets/5e4d787e-7d88-4df5-ae84-a2725c6e9028" />
 
 
-## b. Diagrama de Actividades
+## Diagrama de Actividades
 
 > <img alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/d74c7de6-cf2e-4546-8ced-add6516085d5" />
 
 
-## c. Diagrama de secuencia (flujo de comunicación MQTT)
+## Diagrama de secuencia (flujo de comunicación MQTT)
 
 > <img alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/baeebc67-b826-49aa-b842-0c7aa64e50b0" />
 
 
-## d. Diagrama de componentes
+## Diagrama de componentes
 
 > <img alt="Diagrama de Componentes" src="https://github.com/user-attachments/assets/66e9be38-6a94-4854-a156-8966b5432203" />
 
