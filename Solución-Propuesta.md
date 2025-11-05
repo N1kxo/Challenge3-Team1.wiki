@@ -151,7 +151,7 @@ Archivo principal: `ESP32_Grupo_1.ino`
 
 **Esquema general:**
 
-```
+```cpp
 void setup() {
   Serial.begin(115200);
   setupWiFi();
