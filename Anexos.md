@@ -3,10 +3,6 @@
 En esta sección se presentan los **diagramas UML** que describen la arquitectura general, la interacción funcional y la estructura del sistema IoT de **Alerta Temprana ante Deslizamientos**.  
 Además, se incluyen los **datasheets** de los principales componentes electrónicos utilizados y los **documentos de apoyo técnico y de investigación** que sustentaron el desarrollo del proyecto.
 
-> **Nota sobre el uso de IA:**  
-> Parte del contenido técnico y los diagramas fueron elaborados y optimizados con la asistencia de **ChatGPT (OpenAI)**, empleando su capacidad para generar documentación estructurada y diagramas UML compatibles con PlantUML.  
-> Esta colaboración permitió mejorar la claridad, coherencia y presentación de la arquitectura del sistema.
-
 ---
 
 ## Diagramas UML
