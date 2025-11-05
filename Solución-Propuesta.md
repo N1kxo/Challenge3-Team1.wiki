@@ -44,7 +44,8 @@ Sensores (ESP32) → MQTT local → Raspberry Pi (Mosquitto) → Base de Datos S
 
 ### Diagrama de bloques
 
->
+> <img alt="Diagrama de Bloques" src="https://github.com/user-attachments/assets/01833848-52d2-4d04-b129-33c4f8ff82e9" />
+
 
 ---
 
