@@ -165,7 +165,8 @@ void setup() {
 ```
 El ESP32 publica lecturas formateadas en JSON al tópico <code inline="">localinfo</code> del broker local:
 
-<pre><code class="language-json">{
+````json
+{
   "device_id": "ESP32_001",
   "humedad": 34.5,
   "lluvia": 18.2,
@@ -176,10 +177,10 @@ El ESP32 publica lecturas formateadas en JSON al tópico <code inline="">localin
   "buzzer_enabled": 1,
   "buzzer_active": 0
 }
-</code></pre>
-<hr>
-<h3><strong>Sistema Global – Raspberry Pi</strong></h3>
-<p>La Raspberry Pi ejecuta los módulos Python:</p>
+````
+---
+### **Sistema Global – Raspberry Pi**
+La Raspberry Pi ejecuta los módulos Python:
 
 Archivo | Función
 -- | --
@@ -192,7 +193,7 @@ mosquitto.conf | Configura el broker MQTT local.
 
 ## Estructura del código
 
-````
+````pgsql
 📦 Sistema_IoT_Taludes/
 │
 ├── ESP32/
