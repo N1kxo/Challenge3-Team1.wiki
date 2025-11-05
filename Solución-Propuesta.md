@@ -107,9 +107,10 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 > <img alt="Diagrama de casos de uso" src="https://github.com/user-attachments/assets/5e4d787e-7d88-4df5-ae84-a2725c6e9028" />
 
 
-### b. Diagrama de clases
+### b. Diagrama de Actividades
 
->
+> <img alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/d74c7de6-cf2e-4546-8ced-add6516085d5" />
+
 
 ### c. Diagrama de secuencia (flujo de comunicación MQTT)
 
