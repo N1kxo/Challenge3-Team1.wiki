@@ -25,7 +25,7 @@
 
 ### Temporales
 - El sistema debe registrar y transmitir datos en intervalos menores a 5 s.
-- La latencia máxima permitida entre detección local y actualización en Ubidots es de 3 s.
+- La latencia máxima permitida entre detección local y actualización en Ubidots es de 5 s.
 
 ---
 
@@ -38,9 +38,9 @@ El sistema IoT propuesto se compone de dos niveles:
 1. **Sistema Local (Nodo ESP32):** Realiza la adquisición de datos en tiempo real, ejecuta la fusión sensorial, evalúa el nivel de alerta y activa alarmas locales.
 2. **Sistema Global (Gateway Raspberry Pi):** Centraliza la información mediante un broker MQTT local, almacena los datos en una base SQLite, sincroniza con Ubidots y consulta una IA para estimar la probabilidad de deslizamiento.
 
-**Flujo de datos general:**
+> Sensores (ESP32) → MQTT local → Raspberry Pi (Mosquitto) → Base de Datos SQLite → Forwarder MQTT → Ubidots Cloud ↔ Control remoto del buzzer
 
-Sensores (ESP32) → MQTT local → Raspberry Pi (Mosquitto) → Base de Datos SQLite → Forwarder MQTT → Ubidots Cloud ↔ Control remoto del buzzer
+El sistema permite la comunicación bidireccional entre Ubidots y los nodos locales a través del Raspberry Pi, funcionando como gateway MQTT.
 
 ### Diagrama de bloques
 
@@ -67,6 +67,8 @@ El microcontrolador ESP32 ejecuta las siguientes funciones bajo **FreeRTOS**:
 | **Comunicación MQTT** | Publica las lecturas en el tópico `localinfo` hacia el broker del Pi. |
 
 Cada sensor y tarea del sistema se ejecuta como **tarea independiente de FreeRTOS**, comunicándose mediante colas internas.
+
+El nodo local mantiene comunicación persistente con el broker local en la Raspberry Pi, publicando cada 5 s y permitiendo control remoto del buzzer mediante suscripción al tópico `localcontrol/ESP32_001`
 
 ---
 
@@ -97,6 +99,8 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 | **Seguridad eléctrica** | Alimentación a 5 V DC con regulación interna. |
 | **Escalabilidad** | Permite añadir múltiples nodos ESP32 publicando al mismo tópico. |
 | **Confiabilidad autónoma** | Operación local independiente del internet; sincronización cuando vuelve la conexión. |
+
+Todos estos criterios aseguran un funcionamiento continuo dentro del sistema IoT preventivo, incluso ante fallas de red o energía temporal.
 
 ---
 
@@ -136,7 +140,7 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 - **Protocolo IoT:** MQTT v3.1.1.  
 - **Bases de datos:** SQLite3 (local).  
 - **Gestión de tareas:** FreeRTOS en microcontrolador.  
-- **Nube:** Ubidots STEM API MQTT.  
+- **Nube:** Ubidots Industrial API MQTT.  
 - **Inteligencia artificial:** Google Gemini API.
 
 ---
@@ -171,7 +175,7 @@ void setup() {
   xTaskCreate(buzzerControlTask, "Control Buzzer", 2048, NULL, 1, NULL);
 }
 ```
-El ESP32 publica lecturas formateadas en JSON al tópico <code inline="">localinfo</code> del broker local:
+El ESP32 publica lecturas formateadas en JSON al tópico `localinfo` del broker local:
 
 ````json
 {
@@ -197,6 +201,7 @@ database.py | Gestiona la estructura y operaciones de la base local.
 ubidots_forwarder.py | Sincroniza datos con Ubidots y procesa comandos.
 airesponse.py | Genera pronóstico usando la API de Gemini.
 mosquitto.conf | Configura el broker MQTT local.
+view_db.py | Permite consultar registros en `sensor_data.db`
 
 
 ## Estructura del código
@@ -218,7 +223,8 @@ mosquitto.conf | Configura el broker MQTT local.
 ├── UML/
 │   ├── diagrama_bloques.png
 │   ├── uml_casos_uso.png
-│   ├── uml_clases.png
+│   ├── uml_actividades.png
+|   ├── uml_componentes.png
 │   └── uml_secuencia.png
 │
 └── README.md
@@ -238,6 +244,10 @@ mosquitto.conf | Configura el broker MQTT local.
 - La comunicación entre ellos se da vía **MQTT local** y **base de datos compartida**.
 - El forwarder opera de forma bidireccional entre **broker local** y **broker Ubidots**.
 
+El control de publicación MQTT está protegido mediante colas RTOS y semáforos binarios, asegurando sincronización de tareas concurrentes sin colisiones en el bus Wi-Fi.
+
 ## Conclusión
 El sistema integra sensórica distribuida, almacenamiento local y visualización global mediante una arquitectura IoT completa.
 La combinación de **operación local autónoma**, **predicción con IA** y **monitoreo remoto** permite un sistema confiable y escalable para la detección temprana de deslizamientos en Chía, Colombia.
+El diseño modular garantiza una arquitectura replicable en otros escenarios de monitoreo ambiental o infraestructura civil.
+
