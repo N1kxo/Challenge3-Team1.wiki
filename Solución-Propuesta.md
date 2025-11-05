@@ -115,7 +115,7 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 
 ### d. Diagrama de componentes
 
-> <img width="1215" height="760" alt="image" src="https://github.com/user-attachments/assets/66e9be38-6a94-4854-a156-8966b5432203" />
+> <img alt="Diagrama de Componentes" src="https://github.com/user-attachments/assets/66e9be38-6a94-4854-a156-8966b5432203" />
 
 ---
 
