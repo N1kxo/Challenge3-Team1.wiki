@@ -1,29 +1,29 @@
 # Restricciones de diseño
 
-### Técnicas
+Técnicas:
 - El sistema debe operar en tiempo real con una tasa de muestreo estable (≤1 Hz) para evitar sobrecarga en la comunicación MQTT.
 - El ESP32 debe ejecutar tareas concurrentes bajo **FreeRTOS**, garantizando una lectura sincrónica de sensores y control del buzzer.
 - El gateway en Raspberry Pi debe mantener una conexión estable con el broker local Mosquitto y el servicio Ubidots sin pérdida de paquetes.
 - El almacenamiento de datos debe realizarse en una base SQLite local con respaldo periódico.
 - La API de Gemini no debe exponer claves privadas en el código fuente.
 
-### Económicas
+Económicas:
 - Se prioriza el uso de hardware accesible: **ESP32 DevKit V1** y **Raspberry Pi 4**.
 - Todos los servicios utilizados son gratuitos o de código abierto (Mosquitto, SQLite, Paho MQTT, Ubidots con plan educativo, Gemini API gratuita).
 
-### Regulatorias
+Regulatorias:
 - Cumplimiento de normativas de bajo voltaje (&lt;5V DC) y compatibilidad electromagnética básica para entornos de laboratorio.
 - La comunicación inalámbrica cumple con la banda ISM 2.4 GHz (Wi-Fi).
 
-### De espacio
+De espacio:
 - El montaje físico del sistema se limita a una base de laboratorio de 20x15 cm.
 - La Raspberry Pi debe permanecer fija como gateway principal; el ESP32 puede ubicarse en campo.
 
-### Escalabilidad
+Escalabilidad
 - El sistema permite agregar nuevos nodos ESP32 sin modificar la arquitectura general.
 - El almacenamiento SQLite puede migrarse a un sistema remoto (MySQL o Firebase) sin cambios en la lógica del suscriptor.
 
-### Temporales
+Temporales
 - El sistema debe registrar y transmitir datos en intervalos menores a 5 s.
 - La latencia máxima permitida entre detección local y actualización en Ubidots es de 5 s.
 
@@ -31,7 +31,7 @@
 
 ## Arquitectura propuesta
 
-### Descripción general
+Descripción general
 
 El sistema IoT propuesto se compone de dos niveles:
 
