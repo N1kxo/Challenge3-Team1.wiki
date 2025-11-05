@@ -29,7 +29,7 @@ Temporales
 
 ---
 
-## Arquitectura propuesta
+# Arquitectura propuesta
 
 Descripción general
 
@@ -49,7 +49,7 @@ El sistema permite la comunicación bidireccional entre Ubidots y los nodos loca
 
 ---
 
-## Desarrollo teórico modular
+# Desarrollo teórico modular
 
 ### **Sistema Local – ESP32**
 
@@ -88,7 +88,7 @@ La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adqu
 
 ---
 
-## Criterios de diseño
+# Criterios de diseño
 
 | Criterio | Descripción aplicada |
 |-----------|----------------------|
@@ -104,38 +104,38 @@ Todos estos criterios aseguran un funcionamiento continuo dentro del sistema IoT
 
 ---
 
-## Diagramas UML
+# Diagramas UML
 
-### a. Diagrama de casos de uso
+## a. Diagrama de casos de uso
 
 > <img alt="Diagrama de casos de uso" src="https://github.com/user-attachments/assets/5e4d787e-7d88-4df5-ae84-a2725c6e9028" />
 
 
-### b. Diagrama de Actividades
+## b. Diagrama de Actividades
 
 > <img alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/d74c7de6-cf2e-4546-8ced-add6516085d5" />
 
 
-### c. Diagrama de secuencia (flujo de comunicación MQTT)
+## c. Diagrama de secuencia (flujo de comunicación MQTT)
 
 > <img alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/baeebc67-b826-49aa-b842-0c7aa64e50b0" />
 
 
-### d. Diagrama de componentes
+## d. Diagrama de componentes
 
 > <img alt="Diagrama de Componentes" src="https://github.com/user-attachments/assets/66e9be38-6a94-4854-a156-8966b5432203" />
 
 ---
 
-## Estándares de diseño
+# Estándares de diseño
 
-### Hardware
+## Hardware
 - **Tensión estándar:** 3.3 V – 5 V.  
 - **Comunicación:** Wi-Fi 802.11 b/g/n.  
 - **Topología:** Maestro (Raspberry Pi) / Nodos (ESP32).  
 - **Sensores compatibles:** Digitales (GPIO) y analógicos (ADC).
 
-### Software
+## Software
 - **Lenguajes:** C++ (Arduino) y Python 3.11.  
 - **Protocolo IoT:** MQTT v3.1.1.  
 - **Bases de datos:** SQLite3 (local).  
@@ -145,9 +145,9 @@ Todos estos criterios aseguran un funcionamiento continuo dentro del sistema IoT
 
 ---
 
-## Implementación del código fuente
+# Implementación del código fuente
 
-### **Sistema Local – ESP32**
+## **Sistema Local – ESP32**
 
 Archivo principal: `ESP32_Grupo_1.ino`
 
@@ -191,7 +191,7 @@ El ESP32 publica lecturas formateadas en JSON al tópico `localinfo` del broker 
 }
 ````
 ---
-### **Sistema Global – Raspberry Pi**
+## **Sistema Global – Raspberry Pi**
 La Raspberry Pi ejecuta los módulos Python:
 
 Archivo | Función
