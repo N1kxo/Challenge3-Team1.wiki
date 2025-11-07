@@ -72,6 +72,28 @@ la Raspberry Pi asume el papel de gateway inteligente, procesando información, 
 
 ---
 
+# Limitaciones del Sistema
+
+Aunque el diseño cumple con los requisitos del reto, se identifican las siguientes limitaciones:
+
+- La comunicación Wi-Fi puede degradarse en zonas rurales con interferencia o poca cobertura.
+- El MPU6050 no es un sensor industrial; variaciones térmicas pueden introducir ruido adicional.
+- La Raspberry Pi depende de una SD card, sensible a corrupción si hay apagados bruscos.
+- El modelo de IA no utiliza datos sensóricos en tiempo real, sino contexto climático general.
+- El sistema no implementa aún cifrado TLS en MQTT local (sí en Ubidots), lo cual será considerado para una futura versión.
+
+---
+
+# Seguridad del Sistema
+
+- La API Key de Gemini se almacena únicamente en variables de entorno.
+- El broker local opera en red cerrada, accesible solo en LAN.
+- Los comandos remotos (`buzzer_override`) se validan mediante whitelisting.
+- No se almacena ninguna clave dentro del firmware del ESP32.
+- La comunicación con la nube Ubidots utiliza TLS con token de acceso.
+
+---
+
 # Diagramas UML
 
 ## Diagrama de casos de uso
