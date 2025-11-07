@@ -5,7 +5,7 @@ Técnicas:
 - El ESP32 debe ejecutar tareas concurrentes bajo **FreeRTOS**, garantizando una lectura sincrónica de sensores y control del buzzer.
 - El gateway en Raspberry Pi debe mantener una conexión estable con el broker local Mosquitto y el servicio Ubidots sin pérdida de paquetes.
 - El almacenamiento de datos debe realizarse en una base SQLite local con respaldo periódico.
-- La API de Gemini no debe exponer claves privadas en el código fuente.
+- Las claves privadas de la API Gemini deben manejarse únicamente mediante variables de entorno, evitando cualquier exposición en el firmware o repositorio.
 
 Económicas:
 - Se prioriza el uso de hardware accesible: **ESP32 DevKit V1** y **Raspberry Pi 4**.
@@ -65,7 +65,7 @@ la Raspberry Pi asume el papel de gateway inteligente, procesando información, 
 | Criterio                  | Cómo lo cumple la arquitectura                                  |
 | ------------------------- | --------------------------------------------------------------- |
 | **Robustez**              | Mensajería MQTT persistente + SQLite + supervisión de procesos. |
-| **Seguridad eléctrica**   | Todos los módulos operan a 5 V, sin riesgos de alto voltaje.    |
+| **Seguridad eléctrica**   | Todos los módulos operan en bajo voltaje (≤5 V), lo cual reduce riesgos eléctricos y cumple con normativas de laboratorio académico.    |
 | **Escalabilidad**         | Agregar nodos no implica reconfigurar el sistema global.        |
 | **Tolerancia a fallos**   | El sistema sigue funcionando incluso sin internet.              |
 | **Visibilidad y control** | Dashboard en Ubidots + auditoría local + comandos remotos.      |
@@ -159,7 +159,9 @@ Los siguientes estándares fueron definidos para garantizar que el ecosistema Io
 - **Actuadores:**
   - Buzzer activo 3.3 V.
   - LED indicador.
-- **Frecuencia de muestreo objetivo:** 10 Hz (100 ms por ciclo).
+- **Frecuencia de muestreo objetivo:** 10 Hz (100 ms por ciclo). La elección de 10 Hz garantiza captura suficiente para análisis dinámico sin sobrecargar el bus I²C ni el subsistema de procesamiento.
+
+
 
 ### **Confiabilidad y Robustez**
 - Manejo de fallos: reintento de comunicación local y cloud.
@@ -714,7 +716,7 @@ El módulo hace una consulta basada en:
 * Pronóstico de lluvia
 * Condiciones recientes de vibración
 
-El valor retornado se publica en Ubidots como variable `forecast`.
+El valor retornado se publica en Ubidots como la variable `forecast`, complementando la sensórica física con un componente predictivo basado en condiciones ambientales recientes.
 
 ```python
 print(ai_forecast())
@@ -825,7 +827,7 @@ El firmware del ESP32 utiliza **FreeRTOS** para ejecutar tareas concurrentes de 
 #### **Control del módulo MQTT**
 - Solo una tarea (`mqttTask`) accede al cliente MQTT.
 - Esto:
-  - evita colisiones en la pila TCP/IP,
+  - Evita colisiones, reentrancia no deseada y estados inconsistentes dentro de la pila TCP/IP del ESP32.
   - reduce el riesgo de reentrancia,
   - mantiene estable la conexión al broker local.
 
@@ -881,7 +883,7 @@ El sistema propone una arquitectura IoT distribuida, robusta y completamente fun
 - **Capacidades predictivas** gracias a Google Gemini.  
 - **Concurrencia estable** en dispositivos embebidos y gateway.  
 
-La combinación de operación **autónoma local**, **comunicación bidireccional** y **módulo de IA**, junto con un diseño modular y replicable, convierte este sistema en una solución escalable y profesional para la **detección temprana de deslizamientos en Chía (Cundinamarca)** y otros escenarios de ingeniería ambiental o infraestructura civil.
+La combinación de operación **autónoma local**, **comunicación bidireccional** y **módulo de IA**, junto con un diseño modular y replicable, convierte este sistema en una solución técnicamente sólida, escalable y alineada con estándares modernos de la industria IoT para la **detección temprana de deslizamientos en Chía (Cundinamarca)** y otros escenarios de ingeniería ambiental o infraestructura civil.
 
 
 
