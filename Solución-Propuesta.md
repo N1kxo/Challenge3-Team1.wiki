@@ -833,7 +833,7 @@ El firmware del ESP32 utiliza **FreeRTOS** para ejecutar tareas concurrentes de 
 
 ---
 
-### Sistema Global (Raspberry Pi)
+### Sistema Global (Raspberry Pi, Gemini API, Ubidots)
 
 El sistema global está diseñado como un conjunto de **procesos independientes**, permitiendo que el fallo de un módulo no afecte a los demás.
 
