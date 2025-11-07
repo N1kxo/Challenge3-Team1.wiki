@@ -208,10 +208,10 @@ Endpoints Implementados
 
 El dashboard permite:
 
-- ver información en tiempo real
-- ver alertas
-- activar/desactivar buzzer
-- descargar datos históricos
+- Ver información en tiempo real
+- Ver alertas
+- Activar/desactivar buzzer
+- Descargar datos históricos
 
 ## 6. Interfaz LCD (actualizada cada 800 ms)
 
