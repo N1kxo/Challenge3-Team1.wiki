@@ -51,6 +51,70 @@ El sistema permite la comunicación bidireccional entre Ubidots y los nodos loca
 
 # Desarrollo teórico modular
 
+El sistema IoT diseñado se divide en dos grandes niveles:
+el nodo local (ESP32) y el sistema global (Raspberry Pi + Ubidots + IA).
+Esta separación permite escalabilidad, resiliencia y mantenimiento modular del sistema.
+
+Mientras el ESP32 se encarga de la sensórica, lógica de fusión y alarmas locales,
+la Raspberry Pi asume el papel de gateway inteligente, procesando información, almacenándola, supervisando el sistema y manejando la comunicación con la nube y la IA.
+
+---
+
+# Criterios de diseño
+
+| Criterio                  | Cómo lo cumple la arquitectura                                  |
+| ------------------------- | --------------------------------------------------------------- |
+| **Robustez**              | Mensajería MQTT persistente + SQLite + supervisión de procesos. |
+| **Seguridad eléctrica**   | Todos los módulos operan a 5 V, sin riesgos de alto voltaje.    |
+| **Escalabilidad**         | Agregar nodos no implica reconfigurar el sistema global.        |
+| **Tolerancia a fallos**   | El sistema sigue funcionando incluso sin internet.              |
+| **Visibilidad y control** | Dashboard en Ubidots + auditoría local + comandos remotos.      |
+
+---
+
+# Diagramas UML
+
+## Diagrama de casos de uso
+
+> <img alt="Diagrama de casos de uso" src="https://github.com/user-attachments/assets/5e4d787e-7d88-4df5-ae84-a2725c6e9028" />
+
+
+## Diagrama de Actividades
+
+> <img alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/d74c7de6-cf2e-4546-8ced-add6516085d5" />
+
+
+## Diagrama de secuencia (flujo de comunicación MQTT)
+
+> <img alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/baeebc67-b826-49aa-b842-0c7aa64e50b0" />
+
+
+## Diagrama de componentes
+
+> <img alt="Diagrama de Componentes" src="https://github.com/user-attachments/assets/66e9be38-6a94-4854-a156-8966b5432203" />
+
+---
+
+# Estándares de diseño
+
+## Hardware
+- **Tensión estándar:** 3.3 V – 5 V.  
+- **Comunicación:** Wi-Fi 802.11 b/g/n.  
+- **Topología:** Maestro (Raspberry Pi) / Nodos (ESP32).  
+- **Sensores compatibles:** Digitales (GPIO) y analógicos (ADC).
+
+## Software
+- **Lenguajes:** C++ (Arduino) y Python 3.11.  
+- **Protocolo IoT:** MQTT v3.1.1.  
+- **Bases de datos:** SQLite3 (local).  
+- **Gestión de tareas:** FreeRTOS en microcontrolador.  
+- **Nube:** Ubidots Industrial API MQTT.  
+- **Inteligencia artificial:** Google Gemini API.
+
+---
+
+# Implementación del código fuente
+
 # **Sistema Local – ESP32**
 
 ## Arquitectura general del firmware
@@ -322,26 +386,26 @@ El ESP32 opera como un subsistema IoT autónomo, combinando FreeRTOS, fusión mu
 Esta implementación cumple con los requisitos de diseño rural, operación autónoma y fiabilidad en escenarios de prevención de deslizamientos.
 
 ---
-
 ## **Sistema Global – Raspberry Pi y Ubidots**
 
-El sistema global actúa como centro de integración y coordinación entre los sensores locales del ESP32 y los servicios externos en la nube. La Raspberry Pi funciona como orquestador, manejando comunicación MQTT, almacenamiento persistente y envío de datos hacia Ubidots y al módulo de inteligencia artificial para estimación de riesgo climático.
+El sistema global funciona como un hub central de comunicaciones, almacenamiento y predicción. La Raspberry Pi es el punto que conecta todos los nodos IoT del campo con servicios externos como Ubidots y Gemini, asegurando continuidad operativa independientemente de la disponibilidad de internet.
 
-Este subsistema garantiza robustez, trazabilidad, redundancia y continuidad operativa incluso ante fallos de la red o de la nube.
+Su diseño se basa en los principios de tolerancia a fallos, independencia de la nube y modularidad de procesos.
 
 ---
 
 ## Arquitectura General del Sistema Global
 
-La Raspbery Pi ejecuta tres componentes principales:
+La Raspberry Pi ejecuta tres componentes principales:
 
-| Componente                  | Descripción                                                  | Archivo                    |
-| --------------------------- | ------------------------------------------------------------ | -------------------------- |
-| Broker MQTT Local           | Recibe datos del ESP32 y distribuye mensajes en la red local | `mosquitto.conf`           |
-| Subsistema de Ingesta Local | Suscriptor MQTT que almacena datos en SQLite                 | `local_mqtt_subscriber.py` |
-| Forwarder a la Nube         | Publica datos a Ubidots y recibe comandos remotos            | `ubidots_forwarder.py`     |
+| Componente                  | Descripción                                                      | Archivo                    |
+|----------------------------|------------------------------------------------------------------|----------------------------|
+| Broker MQTT Local          | Recibe datos del ESP32 y distribuye mensajes en la red local     | `mosquitto.conf`           |
+| Subsistema de Ingesta Local| Suscriptor MQTT que almacena datos en SQLite                     | `local_mqtt_subscriber.py` |
+| Módulo de sincronización   | Publica datos a Ubidots y recibe comandos remotos                | `ubidots_forwarder.py`     |
+| Módulo de IA               | Usa Gemini para generar un pronóstico de condiciones de riesgo   | `airesponse.py`            |
 
-Todoos los componentes son administrados por un supervisor principal:
+Además, el proceso maestro (main.py) actúa como orquestador, iniciando y supervisando cada componente sin permitir fallos silenciosos.
 
 | Controlador general     | Función                                     | Archivo   |
 | ----------------------- | ------------------------------------------- | --------- |
@@ -351,35 +415,23 @@ Todoos los componentes son administrados por un supervisor principal:
 
 ## Flujo Global del Sistema
 
-El recorrido completo de los datos es el siguiente:
+El recorrido completo desde la sensórica hasta la nube es el siguiente:
 
-**1. ESP32 -> Broker MQTT Local**
- Publicación de sensores en `localinfo/ESP32_001`.
+**ESP32 → Broker MQTT → Subsistema de Ingesta → SQLite → Forwarder → Ubidots → (comandos) → ESP32**
 
-**2. Broker -> Local Subscriber**
- El suscriptor almacena cada lectura en SQLite.
+La Raspberry Pi garantiza que:
 
-**3. Forwarder -> Ubidots**
- Los datos se envían al topic `/v1.6/devices/raspberry-pi-iot`.
-
-**4. Ubidots -> Forwarder -> ESP32**
- Comandos como `buzzer_override` se reenvían al ESP32 usando `localcontrol/ESP32_001`.
-
-**5. Base local -> `view_db.py`**
- Permite visualizar y auditar todo el histórico.
+* Si **no hay internet**, el sistema sigue funcionando localmente;
+* Cuando vuelve la conexión, se reanudan las sincronizaciones con Ubidots;
+* Los comandos remotos siempre se propagan correctamente al ESP32.
 
 ---
 
 ## Broker MQTT Local (Mosquitto)
 
-El archivo mosquitto.conf configura un broker local para comunicaciones en tiempo real:
+El broker MQTT local es el corazón del sistema de mensajería. Fue elegido por ser un estándar industrial, liviano y altamente confiable. La documentación de OASIS (2019) respalda el uso de MQTT como protocolo ideal para sistemas de telemetría IoT.
 
-* Escucha en puerto 1883.
-* Permite conexiones anónimas para despliegue rápido.
-* Almacena persistencia del estado.
-* Proporciona un punto de comunicación estable incluso sin internet.
-
-Fragmento del archivo:
+Configuración clave del broker:
 
 ```properties
 listener 1883
@@ -388,20 +440,35 @@ persistence true
 persistence_location ./mosquitto_data/
 max_keepalive 60
 ```
-El broker es iniciado automáticamente por `main.py`.
+Características relevantes:
+
+* No depende de internet.
+* Es extremadamente rápido (latencias < 10 ms).
+* Permite agregar más nodos IoT sin modificar nada.
+* Mantiene persistencia del estado y mensajes.
+
+
+---
 
 ## Subsistema de Ingesta – `local_mqtt_subscriber.py`
 
-Este módulo se suscribe al topic `localinfo` y almacena cada mensaje JSON en la base de datos local SQLite mediante la clase `SensorDatabase`.
+Este módulo escucha el tópico `localinfo/ESP32_001`
 
-### **Funciones principales**
+Cada paquete recibido incluye:
 
-* Parseo de JSON proveniente del ESP32.
-* Inserción en tabla `sensor_readings`.
-* Conteo de mensajes procesados y trazabilidad.
-* Reconexión y manejo de errores.
+* Humedad
+* Lluvia
+* Ángulo
+* Vibración
+* Fusión sensorial
+* Estado de alerta
+* Parámetros del buzzer
+* Timestamp
 
-### **Inserción Típica en SQLite**
+El módulo almacena todo en una base SQLite local mediante ``database.py`.
+Esto garantiza auditoría, trazabilidad y análisis incluso sin conexión a internet.
+
+Ejemplo típico de inserción:
 
 ```python
 self.db.insert_reading(
@@ -417,58 +484,59 @@ self.db.insert_reading(
     datetime.datetime.now()
 )
 ```
-El subscriber garantiza persistencia local incluso si la nube falla.
+Cada lectura queda registrada para análisis posterior, validación en campo y depuración.
 
 ---
 
 ## Base Local de datos - `database.py`
 
-SQLite se utiliza como almacenamiento ligero, robusto y sin servidor.
+La base sensor_data.db se basa en SQLite3, una solución ligera y robusta usada ampliamente en sistemas embebidos y edge computing.
 
 ### **Características del modelo**
 
-| Campo          | Tipo     | Descripción                     |
-| -------------- | -------- | ------------------------------- |
-| humedad        | REAL     | Valor 0–100%                    |
-| lluvia         | REAL     | Intensidad 0–100%               |
-| inclinacion    | REAL     | Ángulo compuesto en grados      |
-| vibracion      | REAL     | Intensidad de vibración         |
-| fusion         | REAL     | Puntaje ponderado               |
-| alert_level    | TEXT     | Normal, Preventiva o Emergencia |
-| buzzer_enabled | INTEGER  | Control remoto                  |
-| buzzer_active  | INTEGER  | Estado físico                   |
-| timestamp      | DATETIME | Marca temporal                  |
+| Campo          | Explicación                     |
+| -------------- | ------------------------------- |
+| humedad        | 0–100 %                         |
+| lluvia         | 0–100 %                         |
+| inclinacion    | Ángulo compuesto                |
+| vibracion      | Magnitud vectorial              |
+| fusion         | Puntaje de riesgo               |
+| alert_level    | Normal, Preventiva o Emergencia |
+| buzzer_enabled | Comando remoto                  |
+| buzzer_active  | Estado físico                   |
+| timestamp      | Fecha y hora                    |
 
-Esto permite auditoría, análisis local y trazabilidad completa.
+Esto permite una trazabilidad completa del comportamiento del talud.
 
 ---
 
-## Visualización del Histórico - `view_db.py`
+## Modulo de visualización local - `view_db.py`
 
-El módulo permite inspeccionar la base directamente desde CLI.
-Genera una tabla en formato legible usando `tabulate`.
+Para validación y auditoría, se incluye un visualizador CLI que muestra los registros en tablas legibles gracias a `tabulate`.
 
 Ejemplo:
 
-```txt
-+------------+---------+--------+-------------+-----------+---------+--------------+-----------------+----------------+---------------------+
-| device_id  | humedad | lluvia | inclinacion | vibracion | fusion  | alert_level  | buzzer_enabled | buzzer_active | timestamp           |
+```yaml
+Últimos registros en sensor_data.db:
+╒════════════╤══════════╤═════════╤════════════╤═══════════╤══════════╤══════════════╤═════════════════╤════════════════╤════════════════════╕
+| device_id  | humedad  | lluvia  |inclinacion | vibracion | fusion   | alert_level  | buzzer_enabled  | buzzer_active  | timestamp          |
 ```
 
-Esta herramienta es clave para validación en campo.
+También calcula el total de registros almacenados para verificar la continuidad del sistema.
 
 ---
 
 ## Forwarder hacia Ubidots - `ubidots_forwarder.py`
 
-Es el componente más crítico a nivel de nube.
-Su función es:
-1. Suscribirse a `localinfo` (datos desde ESP32).
-2. Publicar a Ubidots en `/v1.6/devices/{device_label}`.
-3. Recibir comandos de Ubidots y reenviarlos al ESP32.
-4. Solicitar predicción de IA mediante `airesponse.py`.
+Este módulo es el puente entre la base local y la nube.
+Sus responsabilidades incluyen:
+* Leer el topic local `localinfo`
+* Publicar variables en Ubidots (hacia `/v1.6/devices/raspberry-pi-iot`)
+* Recibir comandos como `buzzer_override`
+* Reenviar comandos al ESP32
+* Llamar al módulo de IA (`airesponse.py`)
 
-### **Mapeo de datos enviado a Ubidots
+Ejemplo del payload enviado a Ubidots:
 
 ```python
 ubidots_payload = {
@@ -480,31 +548,30 @@ ubidots_payload = {
     'buzzer_enabled': boolean_map.get(data.get('buzzer_enabled'))
 }
 ```
-### **Recepción de comandos desde Ubidots**
+El sistema es bidireccional:
 
-Ubidots publica valores en:
+**Ubidots → Forwarder → ESP32 (MQTT control)**
 
-```bash
-/v1.6/devices/raspberry-pi-iot/buzzer_override/lv
-```
-El forwarder recibe el comando y lo reenvía al ESP32:
-
-```python
-control_topic = f"localcontrol/{device_id}"
-self.local_client.publish(control_topic, {"buzzer_enabled": True})
-```
+---
 
 ### Integración con IA - `airesponse.py`
 
-Al iniciar, el forwarder llama a Gemini:
+El sistema usa Gemini para generar una predicción de riesgo climático.
+
+El módulo hace una consulta basada en:
+
+* Humedad ambiental
+* Temperatura
+* Pronóstico de lluvia
+* Condiciones recientes de vibración
+
+El valor retornado se publica en Ubidots como variable `forecast`.
 
 ```python
-prob = ai_forecast()
+print(ai_forecast())
 ```
 
-Este valor es enviado a Ubidots como variable `forecast`.
-
-Esto añade un componente predictivo basado en condiciones climáticas reales.
+Esto añade un componente _predictivo_ que complementa la sensórica local.
 
 ---
 
@@ -515,15 +582,16 @@ Esto añade un componente predictivo basado en condiciones climáticas reales.
 * Mosquitto broker
 * Local Subscriber
 * Ubidots Forwarder
+* AI module
 
 Proporciona:
 
-* Manejo de señales (SIGINT, SIGTERM)
-* Reinicio supervisado
-* Logs en tiempo real de cada proceso
-* Terminación segura
+* Reinicios automáticos
+* Logs en tiempo real
+* Captura de señales (SIGINT/SIGTERM)
+* Apagado ordenado
 
-Ejemplo de inicio de componente:
+Ejemplo de inicio:
 
 ```python
 self.start_component("Local Subscriber", "local_mqtt_subscriber.py")
@@ -534,131 +602,29 @@ self.start_component("Local Subscriber", "local_mqtt_subscriber.py")
 ## Valor agregado del Sistema Global
 
 El sistema global proporciona:
-* Persistencia local sin dependencia de internet
-* Comunicación bidireccional con la nube
-* Supervisor modular que evita fallos silenciosos
-* Auditoría completa del histórico
-* Integración con IA para predicción
-* Trazabilidad de alarmas y controles remotos
-* Operación robusta en entornos rurales
+* Mantiene **operación completa sin internet**
+* Garantiza **trazabilidad histórica**
+* Integra **IA predictiva**
+* Proporciona **redundancia** mediante almacenamiento local
+* Permite **control remoto** del buzzer
+* Escala fácilmente a **n ≥ 100 nodos ESP32**
+* Modularidad total: cada componente puede reiniciarse sin afectar a los otros
 
 ---
 
-# Criterios de diseño
+## Conclusión del sistema global
 
-| Criterio | Descripción aplicada |
-|-----------|----------------------|
-| **Robustez** | Uso de FreeRTOS para evitar bloqueos; recuperación automática del MQTT. |
-| **Visibilidad** | Monitoreo visual de variables mediante LEDs, buzzer y dashboard Ubidots. |
-| **Bajo consumo** | Sensor DHT11 y módulos de bajo consumo energético. |
-| **Facilidad de montaje** | Todo el hardware se ensambla en una protoboard estándar. |
-| **Seguridad eléctrica** | Alimentación a 5 V DC con regulación interna. |
-| **Escalabilidad** | Permite añadir múltiples nodos ESP32 publicando al mismo tópico. |
-| **Confiabilidad autónoma** | Operación local independiente del internet; sincronización cuando vuelve la conexión. |
+El sistema global convierte a la Raspberry Pi en un verdadero _gateway inteligente_, capaz de:
 
-Todos estos criterios aseguran un funcionamiento continuo dentro del sistema IoT preventivo, incluso ante fallas de red o energía temporal.
+* Recopilar datos
+* Almacenarlos con seguridad
+* Integrarse con servicios industriales (Ubidots)
+* Ejecutar predicciones basadas en IA
+* Interactuar dinámicamente con los nodos ESP32
+
+Su diseño modular y tolerante a fallos asegura operación continua en entornos rurales, donde la conectividad puede ser inestable, garantizando así un sistema IoT completo, profesional y replicable para monitoreo de deslizamientos u otros riesgos naturales.
 
 ---
-
-# Diagramas UML
-
-## Diagrama de casos de uso
-
-> <img alt="Diagrama de casos de uso" src="https://github.com/user-attachments/assets/5e4d787e-7d88-4df5-ae84-a2725c6e9028" />
-
-
-## Diagrama de Actividades
-
-> <img alt="Diagrama de Actividades" src="https://github.com/user-attachments/assets/d74c7de6-cf2e-4546-8ced-add6516085d5" />
-
-
-## Diagrama de secuencia (flujo de comunicación MQTT)
-
-> <img alt="Diagrama de Secuencia" src="https://github.com/user-attachments/assets/baeebc67-b826-49aa-b842-0c7aa64e50b0" />
-
-
-## Diagrama de componentes
-
-> <img alt="Diagrama de Componentes" src="https://github.com/user-attachments/assets/66e9be38-6a94-4854-a156-8966b5432203" />
-
----
-
-# Estándares de diseño
-
-## Hardware
-- **Tensión estándar:** 3.3 V – 5 V.  
-- **Comunicación:** Wi-Fi 802.11 b/g/n.  
-- **Topología:** Maestro (Raspberry Pi) / Nodos (ESP32).  
-- **Sensores compatibles:** Digitales (GPIO) y analógicos (ADC).
-
-## Software
-- **Lenguajes:** C++ (Arduino) y Python 3.11.  
-- **Protocolo IoT:** MQTT v3.1.1.  
-- **Bases de datos:** SQLite3 (local).  
-- **Gestión de tareas:** FreeRTOS en microcontrolador.  
-- **Nube:** Ubidots Industrial API MQTT.  
-- **Inteligencia artificial:** Google Gemini API.
-
----
-
-# Implementación del código fuente
-
-## **Sistema Local – ESP32**
-
-Archivo principal: `ESP32_Grupo_1.ino`
-
-**Estructura modular del código:**
-- **setup():** Inicializa Wi-Fi, sensores, MQTT y colas RTOS.  
-- **loop():** Libre; las tareas se ejecutan en paralelo mediante FreeRTOS.  
-- **Tareas:**  
-  - `leerSensoresTask`  
-  - `fusionarDatosTask`  
-  - `evaluarAlertaTask`  
-  - `publicarMQTTTask`  
-  - `buzzerControlTask`
-
-**Esquema general:**
-
-```cpp
-void setup() {
-  Serial.begin(115200);
-  setupWiFi();
-  setupMQTT();
-  xTaskCreate(leerSensoresTask, "Leer Sensores", 4096, NULL, 1, NULL);
-  xTaskCreate(fusionarDatosTask, "Fusion Datos", 4096, NULL, 1, NULL);
-  xTaskCreate(evaluarAlertaTask, "Evaluar Alerta", 4096, NULL, 1, NULL);
-  xTaskCreate(publicarMQTTTask, "Publicar MQTT", 4096, NULL, 1, NULL);
-  xTaskCreate(buzzerControlTask, "Control Buzzer", 2048, NULL, 1, NULL);
-}
-```
-El ESP32 publica lecturas formateadas en JSON al tópico `localinfo` del broker local:
-
-````json
-{
-  "device_id": "ESP32_001",
-  "humedad": 34.5,
-  "lluvia": 18.2,
-  "inclinacion": 3.1,
-  "vibracion": 0.03,
-  "fusion": 0.61,
-  "alert_level": "normal",
-  "buzzer_enabled": 1,
-  "buzzer_active": 0
-}
-````
----
-## **Sistema Global – Raspberry Pi**
-La Raspberry Pi ejecuta los módulos Python:
-
-Archivo | Función
--- | --
-local_mqtt_subscriber.py | Recibe datos de los nodos y los guarda en SQLite.
-database.py | Gestiona la estructura y operaciones de la base local.
-ubidots_forwarder.py | Sincroniza datos con Ubidots y procesa comandos.
-airesponse.py | Genera pronóstico usando la API de Gemini.
-mosquitto.conf | Configura el broker MQTT local.
-view_db.py | Permite consultar registros en `sensor_data.db`
-
 
 ## Estructura del código
 
