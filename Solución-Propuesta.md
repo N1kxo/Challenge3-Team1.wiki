@@ -53,10 +53,9 @@ El sistema permite la comunicación bidireccional entre Ubidots y los nodos loca
 
 # **Sistema Local – ESP32**
 
-## 1. Arquitectura general del firmware
+## Arquitectura general del firmware
 
-El firmware del ESP32 está construido sobre una arquitectura concurrente basada en FreeRTOS, distribuyendo la carga crítica entre los dos núcleos del microcontrolador.
-El objetivo es garantizar determinismo, estabilidad bajo carga y desacoplamiento total entre sensado, procesamiento, visualización local y comunicaciones.
+El firmware del ESP32 está construido sobre una arquitectura concurrente basada en FreeRTOS, lo que permite la ejecución de tareas determinísticas, temporización precisa y sincronización segura mediante primitivas del kernel en múltiples núcleos (FreeRTOS.org, 2024). El objetivo es asegurar estabilidad bajo carga y desacoplar sensado, procesamiento, comunicaciones y visualización local.
 
 Distribución de tareas:
 
@@ -67,16 +66,18 @@ Distribución de tareas:
 | webTask        | Servidor web + endpoints JSON                                    | Core 0 | 1         |
 | mqttTask       | Publicación MQTT + recepción de comandos                         | Core 0 | 2         |
 
-## 2. Conexión WiFi y MQTT
+---
 
-El ESP32 opera dentro de una red 2.4 GHz, actuando como nodo IoT y gateway local para la Raspberry Pi.
+## Conexión WiFi y MQTT
+
+El ESP32 opera dentro de una red WiFi de 2.4 GHz, funcionando como nodo IoT y comunicándose con la Raspberry Pi mediante el protocolo MQTT. Este protocolo es un estándar ampliamente adoptado en sistemas IoT debido a su ligereza, confiabilidad y estructura basada en tópicos (OASIS, 2019).
 
 Tópicos MQTT usados
 
 - Publicación: `localinfo/ESP32_001`
 - Comandos desde la Pi: `localcontrol/ESP32_001`
 
-El sistema implementa reconexión automática, evitando caídas prolongadas:
+Mecanismo de reconexión automática:
 
 ```cpp
 mqttClient.setServer(MQTT_BROKER_IP, MQTT_PORT);
@@ -85,7 +86,7 @@ mqttClient.setCallback(mqttCallback);
 if (!mqttClient.connected()) reconnectMQTT();
 mqttClient.loop();
 ```
-Formato estándar IEEE–JSON
+Formato estándar IEEE–JSON utilizado para control:
 
 ```json
 {
@@ -93,23 +94,25 @@ Formato estándar IEEE–JSON
   "buzzer_enabled": false
 }
 ```
-Esto demuestra estándares, interoperabilidad y alineación con arquitecturas IoT reales.
+Esto garantiza interoperabilidad y compatibilidad con sistemas distribuidos IoT.
 
+---
 
+## Lectura de sensores (`sensorTask` – 10 Hz)
 
-## 3. Lectura de sensores (`sensorTask` – 10 Hz)
+La tarea `sensorTask` opera a 10 Hz mediante `vTaskDelayUntil()`, asegurando un periodo exacto sin jitter y cumpliendo con los lineamientos de diseño de sistemas embebidos basados en FreeRTOS.
 
-Esta tarea usa `vTaskDelayUntil()` para asegurar un periodo exacto de *100 ms*, previniendo jitter.
+### MPU6050 – Inclinación y vibración
 
-### 3.1 MPU6050 – Inclinación y vibración
+El MPU6050 incorpora un acelerómetro y un giróscopo de 6 ejes. Su operación y filtrado se fundamenta en la documentación oficial del dispositivo (InvenSense, 2013).
 
-Incluye:
+El sistema implementa:
 
-- Calibración inicial (500 muestras)
-- Normalización de acelerómetro
-- Integración del giroscopio
-- Filtro complementario
-- Buffer circular (suavizado a 10 muestras)
+* Calibración inicial basada en 500 muestras
+* Normalización del acelerómetro
+* Integración del giroscopio
+* Filtro complementario, cuya fundamentación se soporta en técnicas de fusión de sensores para orientación (Sabatini, 2006).
+* Buffer circular de 10 muestras para suavizado.
 
 ```cpp
 angleX = ALPHA * angleX + (1 - ALPHA) * accAngleX;
@@ -118,15 +121,15 @@ bufferX[indice] = angleX;
 bufferY[indice] = angleY;
 ```
 
-### 3.2 Humedad del suelo
+### Humedad del suelo
 
-Sensor analógico mapeado a **0–100%** con compensación de ruido.
+Sensor analógico mapeado a un rango de 0–100 % con compensación básica de ruido.
 
-### 3.3 Lluvia
+### Lluvia
 
 Sensor analógico basado en conductividad superficial.
 
-### 3.4 Protección con mutex
+### Protección mediante mutex
 
 ```cpp
 portENTER_CRITICAL(&mux);
@@ -134,28 +137,29 @@ portENTER_CRITICAL(&mux);
 portEXIT_CRITICAL(&mux);
 ```
 
-Esto evita condiciones de carrera y a su vez garantizando coherencia en `processingTask`.
+Esto garantiza coherencia al compartir datos con `processingTask`.
 
-## 4. Fusión sensorial y lógica de riesgo (`processingTask` – 1 Hz)
-Esta tarea consolida toda la información para detectar estados **Normal**, **Preventiva** o **Emergencia**.
+## Fusión sensorial y lógica de riesgo (`processingTask` – 1 Hz)
 
-### 4.1 Cálculo de vibración:
+La tarea `processingTask` realiza el cálculo del puntaje de riesgo mediante la normalización de variables y una fusión ponderada.
+
+### Cálculo de vibración:
 
 ```cpp
 mov_metric = fabs(a_total - 1.0f);
 ```
 
-### 4.2 Inclinación compuesta
+### Determinación de inclinación compuesta
 
 ```cpp
 angleTheta = sqrt(angleX * angleX + angleY * angleY);
 ```
 
-### 4.3 Normalización
+### Normalización de variables
 
-Cada métrica se lleva al rango *0–1*.
+Cada variable sensorial se transforma a una escala normalizada entre 0 y 1.
 
-### 4.4 Fusión ponderada
+### Fusión ponderada
 
 ```cpp
 fusedScore = 
@@ -165,32 +169,32 @@ fusedScore =
    0.15 * norm_llu;
 ```
 
-### 4.5 Reglas de decisión
+### Reglas de decisión
 
 _Nivel Preventivo_
 
-- Si fusedScore > 0.35
+- `fusedScore > 0.35`
 
 _Nivel de Emergencia_
 
-- Si fusedScore > 0.75
-- Override: si ≥ 2 sensores superan umbrales críticos → emergencia inmediata
+- `fusedScore > 0.75`
+- O bien: si dos o más sensores superan umbrales críticos → emergencia inmediata
 
 Esto demostrando el uso de fusión multisensor bien robusta para el sistema.
 
-### 4.6 Control de actuadores
+### Control de actuadores
 
 | Estado      | LED rojo   | LED verde | Buzzer         |
 |-------------|------------|-----------|----------------|
-| Normal      | ✗          | ✓         | ✗              |
-| Preventiva  | Parpadeo   | ✗         | Beeps cada 2s  |
-| Emergencia  | ✓          | ✗         | ON continuo    |
+| Normal      | Apagado          | Encendido         | Apagado              |
+| Preventiva  | Parpadeante   | Apagado         | Beeps cada 2s  |
+| Emergencia  | Encendido          | Apagado         | Activación Total    |
 
-El LCD se actualiza cada 800 ms, evitando flicker.
+La pantalla LCD se actualiza cada 800 ms para evitar parpadeo perceptible.
 
-## 5. Servidor web local (`webTask`)
+## Servidor web local (`webTask`)
 
-El ESP32 ofrece un dashboard profesional con autenticación básica:
+El ESP32 implementa un servidor HTTP basado en la API de Espressif (Espressif Systems, 2024), permitiendo control local autenticado.
 
 ```txt
 usuario: admin  
@@ -206,30 +210,27 @@ Endpoints Implementados
 | /silence   | Silenciar alarma local + enviar comando al Pi        |
 | /download  | Exportar CSV del histórico                           |
 
-El dashboard permite:
+El dashboard permite monitoreo en tiempo real, gestión de alertas y exportación de datos sin necesidad de conexión a internet.
 
-- Ver información en tiempo real
-- Ver alertas
-- Activar/desactivar buzzer
-- Descargar datos históricos
+## Interfaz LCD
 
-## 6. Interfaz LCD (actualizada cada 800 ms)
+Muestra estados operativos cada 800 ms:
 
-*Emergencia*
+- *Emergencia*
 
 ```txt
 EMERGENCIA
 Evacuar zona
 ```
 
-*Preventiva*
+- *Preventiva*
 
 ```txt
 Preventiva
 Punt: 0.52
 ```
 
-*Normal*
+- *Normal*
 
 ```txt
 Hum:35% Llu:20%
@@ -238,9 +239,9 @@ Ang: 7° Vib:0.05g
 
 Optimizada para lectura rápida en campo.
 
-## 7. Publicación MQTT (`mqttTask` – 1 Hz)
+## Publicación MQTT (`mqttTask` – 1 Hz)
 
-El ESP32 publica el siguiente JSON:
+El nodo publica periódicamente:
 
 ```json
 {
@@ -255,81 +256,70 @@ El ESP32 publica el siguiente JSON:
   "buzzer_active": false
 }
 ```
-La Raspberry Pi recibe y reenvía hacia Ubidots / IA.
+La Raspberry Pi recibe este paquete, lo almacena y lo reenvía a servicios externos como Ubidots.
 
-## 8. Concurrencia, sincronización y estabilidad
+## Concurrencia, sincronización y estabilidad
 
-El firmware implementa:
+Implementación basada en FreeRTOS con:
 
-- Tareas paralelas (FreeRTOS)
-- `portMUX_TYPE` para sincronización
-- Buffers circulares
-- `vTaskDelayUntil()` para timing estable
-- Separación por núcleo (Core 1 → sensado/procesamiento; Core 0 → web/MQTT)
+* Tareas paralelas
+* Uso de portMUX_TYPE para sincronización en secciones críticas
+* Buffers circulares para filtrado temporal
+* Temporización precisa mediante `vTaskDelayUntil()`
+* División de responsabilidades por núcleo (sensado/procesamiento en Core 1, comunicaciones/web en Core 0)
 
-*Resultados*
+**Resultados obtenidos**
 
-- Cero condiciones de carrera
-- Cero bloqueos
-- Procesamiento determinístico
-- Estabilidad incluso bajo carga alta del servidor web
+* Ausencia de condiciones de carrera
+* Ausencia de bloqueos
+* Procesamiento determinístico
+* Estabilidad incluso durante carga intensa del servidor web
 
-## 9. Histórico interno + exportación CSV
+## Histórico interno + exportación CSV
 
-El ESP32 almacena *~120 muestras* (≈2 minutos).
-Cada muestra incluye:
+El dispositivo almacena ~120 muestras (≈2 minutos), permitiendo descargar un archivo CSV, esto incluyendo:
 
 - Humedad
 - Lluvia
 - Vibración
 - Ángulos
-- Fusión
-- Flags prevent/emerg
+- Puntaje de Fusión
+- Estados preventivo/emergencia
 - Timestamps relativos
 
-Exportación accesible en:
+**Descarga del registro**
 
 > `http://IP-ESP32/download`
 
-- No requiere internet
-- Útil para validación de campo
+Este archivo puede emplearse para análisis de comportamiento del talud sin necesidad de conexión a internet.
 
-## 10. Módulo de alarmas
+## Módulo de alarmas
 
-*Emergencia*
+Estados soportados:
+
+**Emergencia**
 
 - LED rojo fijo
 - Buzzer continuo
 - LCD: aviso de evacuación
 
-*Preventiva*
+**Preventiva**
 
 - LED rojo parpadeante
 - Buzzer intermitente
 
-*Normal*
+**Normal**
 
 - LED verde
 - Buzzer OFF
 
-Además, el buzzer puede ser:
+El buzzer puede ser silenciado manualmente desde el dashboard o controlado remotamente por la Raspberry Pi mediante MQTT.
 
-- Silenciado manualmente (dashboard local)
-- Activado/desactivado remotamente (Raspberry + Ubidots)
+## Conclusión del firmware local
 
-## 11. Conclusión del firmware
+El ESP32 opera como un subsistema IoT autónomo, combinando FreeRTOS, fusión multisensor, comunicaciones MQTT y una interfaz web propia. Esto le permite operar con estabilidad determinística, robustez ante fallos y capacidad de diagnóstico local sin dependencias externas.
 
-El ESP32 opera como un subsistema IoT autónomo, cumpliendo todos los estándares del ecosistema:
-
-- Arquitectura modular y concurrente
-- FreeRTOS multithreading
-- Fusión multisensor profesional
-- Servidor web local en tiempo real
-- Comunicación MQTT bidireccional
-- Sistema de alertas resiliente
-- Histórico exportable
-- Sincronización robusta
-- Procesamiento determinístico
+Esta implementación cumple con los requisitos de diseño rural, operación autónoma y fiabilidad en escenarios de prevención de deslizamientos.
 
 ---
 
