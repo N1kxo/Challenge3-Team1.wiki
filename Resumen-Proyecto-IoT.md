@@ -30,9 +30,9 @@ A continuación, se incluyen los estándares de diseño utilizados, ampliados pa
 
 En la sección de implementación, el código fuente se encuentra organizado en dos niveles claramente diferenciados:
 
-1. Sistema Local (ESP32): firmware basado en FreeRTOS, sensado, fusión multisensor, alarmas, servidor web y comunicación MQTT.
+**1. Sistema Local (ESP32):** firmware basado en FreeRTOS, sensado, fusión multisensor, alarmas, servidor web y comunicación MQTT.
 
-2. Sistema Global (Raspberry Pi + Gemini API + Ubidots): ingesta de datos, base de datos SQLite, módulo de sincronización con Ubidots, integración con IA (Gemini), visualización local y orquestación de procesos.
+**2. Sistema Global (Raspberry Pi + Gemini API + Ubidots):** ingesta de datos, base de datos SQLite, módulo de sincronización con Ubidots, integración con IA (Gemini), visualización local y orquestación de procesos.
 
 De esta forma, se documenta con detalle el flujo de funcionamiento del ecosistema IoT y la interacción entre sus componentes distribuidos.
 
