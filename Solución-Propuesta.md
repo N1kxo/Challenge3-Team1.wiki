@@ -178,7 +178,7 @@ _Nivel de Emergencia_
 
 Esto demostrando el uso de fusión multisensor bien robusta para el sistema.
 
-### 4.6 Control de actuadores:
+### 4.6 Control de actuadores
 
 | Estado      | LED rojo   | LED verde | Buzzer         |
 |-------------|------------|-----------|----------------|
