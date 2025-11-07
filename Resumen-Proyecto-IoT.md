@@ -24,10 +24,18 @@ Este proyecto se justifica en la necesidad de tener un sistema confiable que mid
 
 ## Estructura de la documentación
 
-La presente documentación se encuentra organizada de manera estructurada para garantizar una mayor claridad y coherencia del desarrollo del proyecto. En primer lugar, se expone un resumen además de la motivación y la justificación, donde se enmarcan las razones técnicas y sociales que sustentan el trabajo. Posteriormente, se describe la solución propuesta, junto con las restricciones de diseño, los criterios de diseño y la arquitectura planteada, complementados con un desarrollo teórico modular y los correspondientes diagramas UML (caso de uso, actividades, secuencia y componentes) que facilitan la comprensión del sistema.
+La presente documentación se encuentra organizada de manera estructurada para garantizar claridad, coherencia y trazabilidad del desarrollo del proyecto. En primer lugar, se expone un resumen general acompañado de la motivación y la justificación, donde se enmarcan las razones técnicas y sociales que sustentan el trabajo. Posteriormente, se presenta la solución propuesta, junto con las restricciones de diseño, los criterios ingenieriles adoptados y la arquitectura planteada. Esto se complementa con un desarrollo teórico modular y los diagramas UML correspondientes (casos de uso, actividades, secuencia y componentes), que facilitan la comprensión integral del sistema.
 
-Más adelante, se presentan los estándares de diseño a nivel de hardware y software, considerando buenas prácticas en programación embebida (MISRA-C/MISC, Arduino/ESP32). A continuación, se detalla la implementación del código fuente y el flujo de funcionamiento del sistema.
+A continuación, se incluyen los estándares de diseño utilizados, ampliados para esta versión del proyecto. Estos abarcan no solo hardware y software, sino también estándares de comunicación IoT (MQTT), concurrencia en sistemas embebidos (FreeRTOS – ESP32), manejo de bases de datos locales, integración con servicios en la nube y lineamientos para el uso de inteligencia artificial. Asimismo, se documentan explícitamente las limitaciones del sistema y los mecanismos de seguridad implementados tanto a nivel local como global.
 
-La siguiente sección aborda la metodología de prueba aplicada, el protocolo de pruebas, la configuración experimental y la validación en simulador, los resultados obtenidos y su análisis. Además, se incluyen las conclusiones derivadas del proceso y un resumen general de los hallazgos.
+En la sección de implementación, el código fuente se encuentra organizado en dos niveles claramente diferenciados:
 
-Finalmente, se añaden los anexos y las referencias bibliográficas, con el propósito de complementar la información presentada y sustentar el desarrollo del proyecto.
+1. Sistema Local (ESP32): firmware basado en FreeRTOS, sensado, fusión multisensor, alarmas, servidor web y comunicación MQTT.
+
+2. Sistema Global (Raspberry Pi + Gemini API + Ubidots): ingesta de datos, base de datos SQLite, módulo de sincronización con Ubidots, integración con IA (Gemini), visualización local y orquestación de procesos.
+
+De esta forma, se documenta con detalle el flujo de funcionamiento del ecosistema IoT y la interacción entre sus componentes distribuidos.
+
+Posteriormente, se aborda la metodología de prueba empleada, el protocolo experimental, la configuración del entorno, la validación tanto en la parte local como en la comunicación con la nube, y el análisis de los resultados obtenidos.
+
+Finalmente, se presentan las conclusiones derivadas del desarrollo, un resumen general de los principales hallazgos, los anexos y las referencias bibliográficas empleadas, con el fin de complementar y sustentar técnicamente la documentación del proyecto.
