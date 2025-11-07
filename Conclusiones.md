@@ -1,4 +1,4 @@
-# Aprendizajes y refelxio
+# Aprendizajes y reflexiones
 
 El desarrollo de este sistema IoT para la detección temprana de deslizamientos permitió comprender la complejidad real de integrar sensórica, procesamiento local, comunicaciones distribuidas, almacenamiento histórico e inteligencia artificial en un único ecosistema robusto. Más que un ejercicio técnico, este proyecto mostró cómo múltiples capas de ingeniería —embebidos, software, comunicaciones y nube— deben trabajar de forma armónica para construir una solución confiable en escenarios críticos.
 
