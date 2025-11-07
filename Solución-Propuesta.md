@@ -95,21 +95,148 @@ la Raspberry Pi asume el papel de gateway inteligente, procesando información, 
 
 ---
 
-# Estándares de diseño
+# Estándares de Diseño
 
-## Hardware
-- **Tensión estándar:** 3.3 V – 5 V.  
-- **Comunicación:** Wi-Fi 802.11 b/g/n.  
-- **Topología:** Maestro (Raspberry Pi) / Nodos (ESP32).  
-- **Sensores compatibles:** Digitales (GPIO) y analógicos (ADC).
+Los siguientes estándares fueron definidos para garantizar que el ecosistema IoT fuese robusto, escalable y alineado con buenas prácticas de ingeniería
 
-## Software
-- **Lenguajes:** C++ (Arduino) y Python 3.11.  
-- **Protocolo IoT:** MQTT v3.1.1.  
-- **Bases de datos:** SQLite3 (local).  
-- **Gestión de tareas:** FreeRTOS en microcontrolador.  
-- **Nube:** Ubidots Industrial API MQTT.  
-- **Inteligencia artificial:** Google Gemini API.
+---
+
+## Estándares de Diseño de Hardware
+
+### **Alimentación y Niveles Lógicos**
+- **Voltajes manejados:**
+  - Microcontrolador ESP32: **3.3 V** (lógica y alimentación).
+  - Sensores externos: **3.3 V – 5 V**, usando conversión si el sensor no es tolerante.
+- **Estabilidad eléctrica:**
+  - Ruido permitido en línea: **±50 mV**.
+  - Desacoplamiento recomendado:
+    - 100 nF en cada sensor/módulo.
+    - 10 µF cerca del microcontrolador.
+- **Protección eléctrica:**
+  - Resistencias serie (220–330 Ω) en señales digitales críticas.
+  - Pull-up (4.7 kΩ) para líneas I²C.
+
+### **Comunicación Inalámbrica**
+- **Estándar:** IEEE 802.11 b/g/n - 2.4 GHz.
+- **Modo operativo:** Station.
+- **Potencia máxima TX:** 20 dBm.
+- **Latencia objetivo:** 3–10 ms en red local.
+- **Reconexión automática:** cada 2 segundos ante pérdida de Wi-Fi.
+
+### **Topología Física del Ecosistema IoT**
+- **Nodo Sensor (ESP32):**
+  - Sensado, preprocesamiento, fusión local, control inmediato.
+- **Nodo Hub (Raspberry Pi):**
+  - Procesamiento secundario, persistencia en BD, comunicación cloud.
+- **Nube (Ubidots):**
+  - Visualización, almacenamiento extendido, control remoto.
+
+### **Sensores y Actuadores Integrados**
+- **Sensor de movimiento/inclinación:** MPU6050 (I²C @ 400 kHz).
+- **Sensor de humedad/lluvia:** entrada digital + comparador analógico.
+- **Actuadores:**
+  - Buzzer activo 3.3 V.
+  - LED indicador.
+- **Frecuencia de muestreo objetivo:** 10 Hz (100 ms por ciclo).
+
+### **Confiabilidad y Robustez**
+- Manejo de fallos: reintento de comunicación local y cloud.
+- Tiempos de respuesta máximos:
+  - Fusión → 20 ms.
+  - Publicación MQTT → 5 ms.
+- Diseño con tolerancia al ruido en mediciones del MPU6050.
+
+---
+
+## Estándares de Diseño de Software
+
+### **Lenguajes y Herramientas**
+- **Microcontrolador:** C++17 (Arduino Core for ESP32).
+- **Sistema Global:** Python 3.11.
+- **Librerías clave:**
+  - `paho.mqtt.client`
+  - `sqlite3`
+  - `requests`
+  - `json`
+  - `airesponse`
+  - `threading`
+  - `datetime`
+  - `database`
+  - `tabulate`
+
+### **Arquitectura de Software Multicapa**
+- **Capa de Adquisición:** Lectura de sensores vía I²C y GPIO.
+- **Capa de Procesamiento:** Filtrado, normalización, fusión y cálculo de alertas.
+- **Capa de Comunicación:** Publicación MQTT y recepción de comandos cloud.
+- **Capa de Persistencia:** Base SQLite con registros históricos.
+- **Capa de Control:** Procesamiento de comandos remotos (buzzer_override).
+
+## **Estándares de Concurrencia (FreeRTOS – ESP32)**
+- **Sistema operativo:** FreeRTOS 10.4.3.
+- **Distribución de tareas:**
+  - `sensorTask` → Core 1  
+  - `fusionTask` → Core 1  
+  - `mqttTask` → Core 0  
+  - `watchdogTask` → Core 0
+- **Protección de memoria compartida:** mutex global para variables críticas.
+- **Timers:** software timers cada 100 ms.
+- **Garantía de tiempo real:** prioridad mayor para fusión y MQTT.
+
+---
+
+## Estándares de Comunicación IoT
+
+### **Protocolo MQTT**
+- **Versión:** MQTT v3.1.1.
+- **Capas relevantes:** TCP/IP sobre Wi-Fi.
+- **Calidad de servicio (QoS):**
+  - **QoS 0:** telemetría frecuente (ESP32 → Raspberry).
+  - **QoS 1:** controles críticos (Ubidots → ESP32).
+- **Estructura del topic:**
+  - Local: `localinfo` / `localcontrol/{device_id}`
+  - Cloud: `/v1.6/devices/{device_label}`
+- **Formato de datos:** JSON validado.
+
+### **Manejo de Fallos**
+- Reconexión automática a broker local y cloud.
+- Buffer temporal si no hay conexión.
+- Publicación a nube solo cuando hay confirmación de conexión.
+
+---
+
+## Estándares de Base de Datos
+
+### **SQLite3 – Raspberry Pi**
+- **Motor local:** sin servidor, rápido y embebido.
+- **Tabla principal:** `sensor_readings`.
+- **Formato de timestamp:** ISO 8601 (compatible con Ubidots).
+- **Tiempo objetivo de escritura:** <5 ms por registro.
+- **Integridad:** autoincrement en primary key, validación previa de tipos.
+
+---
+
+## Estándares de Integración con la Nube
+
+### **Ubidots Industrial API**
+- **Protocolo:** MQTT seguro con Token Authentication.
+- **Latencia estimada:** 50–150 ms.
+- **Variables publicadas:**
+  - `humedad`, `lluvia`, `inclinacion`, `vibracion`, `fusion`, `alert_level`
+- **Variables de control remoto:**
+  - `buzzer_override`
+
+---
+
+## Estándares de Inteligencia Artificial
+
+### **Google Gemini API**
+- **Modelo:** Gemini 2.5 Flash.
+- **Formato de entrada:** instrucción textual + restricciones numéricas.
+- **Formato de salida:** JSON (float).
+- **Seguridad:**
+  - Comunicación sobre HTTPS.
+  - Token guardado en variable de entorno (no dentro del firmware).
+- **Uso:** estimación del riesgo climatológico complementario al monitoreo físico.
 
 ---
 
@@ -654,22 +781,85 @@ Su diseño modular y tolerante a fallos asegura operación continua en entornos 
 
 ---
 
-## Concurrencia y comunicación
+## Concurrencia y Comunicación
 
-### Sistema Local
-- Cada tarea FreeRTOS ejecuta un proceso independiente.
-- La comunicación entre tareas se realiza mediante **colas RTOS**
-- El acceso al MQTT es controlado por una tarea de publicación única para evitar bloqueos.
+La arquitectura del sistema implementa un modelo de concurrencia distribuida que garantiza estabilidad, operación en tiempo real y sincronización confiable entre componentes locales y globales. Tanto el ESP32 como la Raspberry Pi ejecutan múltiples procesos/tareas en paralelo, asegurando independencia y tolerancia a fallos.
 
-### Sistema Global
-- Los módulos Python funcionan como procesos separados (subscriber, forwarder, IA).
-- La comunicación entre ellos se da vía **MQTT local** y **base de datos compartida**.
-- El forwarder opera de forma bidireccional entre **broker local** y **broker Ubidots**.
+---
 
-El control de publicación MQTT está protegido mediante colas RTOS y semáforos binarios, asegurando sincronización de tareas concurrentes sin colisiones en el bus Wi-Fi.
+### Sistema Local (ESP32 + FreeRTOS)
+
+El firmware del ESP32 utiliza **FreeRTOS** para ejecutar tareas concurrentes de manera determinística en sus dos núcleos.
+
+#### **Estrategia de concurrencia**
+- Cada tarea FreeRTOS opera como un proceso independiente con su propia prioridad.
+- Se emplea **`vTaskDelayUntil()`** para garantizar tiempos exactos de ejecución sin *jitter*.
+- La lectura de sensores, la fusión, el servidor web y MQTT se reparten entre **Core 0 y Core 1** para evitar bloqueo mutuo.
+
+#### **Mecanismos de comunicación interna**
+- Se utilizan **colas RTOS** para intercambio seguro de datos entre tareas productoras (sensores) y consumidoras (procesamiento y MQTT).
+- Se emplean **mutex/portMUX_TYPE** para proteger variables compartidas críticas (como los ángulos filtrados y el puntaje de riesgo).
+
+#### **Control del módulo MQTT**
+- Solo una tarea (`mqttTask`) accede al cliente MQTT.
+- Esto:
+  - evita colisiones en la pila TCP/IP,
+  - reduce el riesgo de reentrancia,
+  - mantiene estable la conexión al broker local.
+
+---
+
+### Sistema Global (Raspberry Pi)
+
+El sistema global está diseñado como un conjunto de **procesos independientes**, permitiendo que el fallo de un módulo no afecte a los demás.
+
+#### **Procesos que se ejecutan en paralelo**
+- **Subscriber local:** recibe, valida y almacena datos desde `localinfo`.
+- **Forwarder:** publica a Ubidots y reenvía comandos.
+- **Módulo IA:** genera predicción de riesgo con Gemini.
+- **Broker Mosquitto:** gestiona todos los mensajes MQTT.
+- **Orquestador (main.py):** supervisa y reinicia procesos si alguno falla.
+
+Cada módulo se ejecuta como proceso separado usando `subprocess`, cumpliendo con buenas prácticas de diseño distribuido.
+
+#### **Comunicación entre componentes**
+- **MQTT local (Mosquitto):** canal principal entre ESP32 ↔ Raspberry Pi.
+- **SQLite3:** base de datos compartida, utilizada por subscriber, forwarder y visualizador.
+- **MQTT Ubidots:** comunicación en la nube para dashboard remoto.
+- **Variables compartidas protegidas:** el forwarder valida tipos y formatos antes de reenviar a Ubidots.
+
+#### **Sincronización y consistencia**
+- El forwarder controla sincronización en dos direcciones:
+  - Mensajes del ESP32 hacia la nube.
+  - Comandos desde la nube hacia el ESP32.
+- Esto garantiza un flujo confiable sin duplicación ni pérdidas.
+
+---
+
+### Sincronización general del sistema
+
+El control de publicación MQTT, tanto local como global, está protegido por:
+- **colas RTOS** (ESP32),
+- **semáforos binarios** (para evitar múltiples publicaciones simultáneas),
+- **procesos aislados** en Raspberry Pi,
+- **reintentos con backoff exponencial** para reconexión Wi-Fi/MQTT.
+
+Esto evita colisiones en el bus Wi-Fi, pérdida de datos y problemas de concurrencia entre tareas o procesos simultáneos.
+
+---
 
 ## Conclusión
-El sistema integra sensórica distribuida, almacenamiento local y visualización global mediante una arquitectura IoT completa.
-La combinación de **operación local autónoma**, **predicción con IA** y **monitoreo remoto** permite un sistema confiable y escalable para la detección temprana de deslizamientos en Chía, Colombia.
-El diseño modular garantiza una arquitectura replicable en otros escenarios de monitoreo ambiental o infraestructura civil.
+
+El sistema propone una arquitectura IoT distribuida, robusta y completamente funcional que integra:
+
+- **Sensórica local** con procesamiento en tiempo real.  
+- **Almacenamiento histórico** mediante SQLite en la Raspberry Pi.  
+- **Comunicación confiable** via MQTT local y cloud.  
+- **Monitoreo remoto** mediante Ubidots.  
+- **Capacidades predictivas** gracias a Google Gemini.  
+- **Concurrencia estable** en dispositivos embebidos y gateway.  
+
+La combinación de operación **autónoma local**, **comunicación bidireccional** y **módulo de IA**, junto con un diseño modular y replicable, convierte este sistema en una solución escalable y profesional para la **detección temprana de deslizamientos en Chía (Cundinamarca)** y otros escenarios de ingeniería ambiental o infraestructura civil.
+
+
 
