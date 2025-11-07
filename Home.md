@@ -83,3 +83,12 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 > [14] Random Nerd Tutorials, "ESP32 with FreeRTOS (Arduino IDE) – Getting Started: Create Tasks," Random Nerd Tutorials. accedido el 27 de septiembre de 2025.
 
+> [15] Berry, R. (2023). FreeRTOS Kernel Developer Guide (v10.5.1). Amazon Web Services.
+
+> [16] Espressif Systems. (2024). ESP-IDF Programming Guide.
+
+> [17] InvenSense. (2013). MPU-6000 and MPU-6050 Product Specification (Revision 3.4).
+
+> [18] OASIS. (2019). MQTT Version 5.0: OASIS Standard.
+
+> [19] Sabatini, A. M. (2006). Quaternion-based extended Kalman filter for determining orientation by inertial and magnetic sensing. IEEE Transactions on Biomedical Engineering, 53(7), 1346–1356.
