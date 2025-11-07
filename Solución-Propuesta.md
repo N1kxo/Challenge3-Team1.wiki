@@ -323,19 +323,224 @@ Esta implementación cumple con los requisitos de diseño rural, operación aut�
 
 ---
 
-### **Sistema Global – Raspberry Pi y Ubidots**
+## **Sistema Global – Raspberry Pi y Ubidots**
 
-El gateway gestiona tres niveles de operación:
+El sistema global actúa como centro de integración y coordinación entre los sensores locales del ESP32 y los servicios externos en la nube. La Raspberry Pi funciona como orquestador, manejando comunicación MQTT, almacenamiento persistente y envío de datos hacia Ubidots y al módulo de inteligencia artificial para estimación de riesgo climático.
 
-| Módulo | Función |
-|--------|----------|
-| **Mosquitto Broker** | Administra la comunicación local MQTT. |
-| **Local Subscriber** | Recibe datos de los ESP32 y los almacena en `sensor_data.db`. |
-| **Database Manager** | Define la estructura SQLite y gestiona inserciones/consultas. |
-| **Ubidots Forwarder** | Sincroniza datos con la nube y gestiona control remoto. |
-| **AI Response Module** | Consulta a Gemini la probabilidad de deslizamiento y la publica. |
+Este subsistema garantiza robustez, trazabilidad, redundancia y continuidad operativa incluso ante fallos de la red o de la nube.
 
-La Raspberry Pi funciona como **pasarela híbrida**: gestiona localmente la adquisición y reporta al servicio global en la nube.
+---
+
+## Arquitectura General del Sistema Global
+
+La Raspbery Pi ejecuta tres componentes principales:
+
+| Componente                  | Descripción                                                  | Archivo                    |
+| --------------------------- | ------------------------------------------------------------ | -------------------------- |
+| Broker MQTT Local           | Recibe datos del ESP32 y distribuye mensajes en la red local | `mosquitto.conf`           |
+| Subsistema de Ingesta Local | Suscriptor MQTT que almacena datos en SQLite                 | `local_mqtt_subscriber.py` |
+| Forwarder a la Nube         | Publica datos a Ubidots y recibe comandos remotos            | `ubidots_forwarder.py`     |
+
+Todoos los componentes son administrados por un supervisor principal:
+
+| Controlador general     | Función                                     | Archivo   |
+| ----------------------- | ------------------------------------------- | --------- |
+| Sistema de Orquestación | Inicia, monitorea y detiene cada subsistema | `main.py` |
+
+---
+
+## Flujo Global del Sistema
+
+El recorrido completo de los datos es el siguiente:
+
+**1. ESP32 -> Broker MQTT Local**
+ Publicación de sensores en `localinfo/ESP32_001`.
+
+**2. Broker -> Local Subscriber**
+ El suscriptor almacena cada lectura en SQLite.
+
+**3. Forwarder -> Ubidots**
+ Los datos se envían al topic `/v1.6/devices/raspberry-pi-iot`.
+
+**4. Ubidots -> Forwarder -> ESP32**
+ Comandos como `buzzer_override` se reenvían al ESP32 usando `localcontrol/ESP32_001`.
+
+**5. Base local -> `view_db.py`**
+ Permite visualizar y auditar todo el histórico.
+
+---
+
+## Broker MQTT Local (Mosquitto)
+
+El archivo mosquitto.conf configura un broker local para comunicaciones en tiempo real:
+
+* Escucha en puerto 1883.
+* Permite conexiones anónimas para despliegue rápido.
+* Almacena persistencia del estado.
+* Proporciona un punto de comunicación estable incluso sin internet.
+
+Fragmento del archivo:
+
+```properties
+listener 1883
+allow_anonymous true
+persistence true
+persistence_location ./mosquitto_data/
+max_keepalive 60
+```
+El broker es iniciado automáticamente por `main.py`.
+
+## Subsistema de Ingesta – `local_mqtt_subscriber.py`
+
+Este módulo se suscribe al topic `localinfo` y almacena cada mensaje JSON en la base de datos local SQLite mediante la clase `SensorDatabase`.
+
+### **Funciones principales**
+
+* Parseo de JSON proveniente del ESP32.
+* Inserción en tabla `sensor_readings`.
+* Conteo de mensajes procesados y trazabilidad.
+* Reconexión y manejo de errores.
+
+### **Inserción Típica en SQLite**
+
+```python
+self.db.insert_reading(
+    data.get('device_id'),
+    data.get('humedad'),
+    data.get('lluvia'),
+    data.get('inclinacion'),
+    data.get('vibracion'),
+    data.get('fusion'),
+    data.get('alert_level'),
+    data.get('buzzer_enabled'),
+    data.get('buzzer_active'),
+    datetime.datetime.now()
+)
+```
+El subscriber garantiza persistencia local incluso si la nube falla.
+
+---
+
+## Base Local de datos - `database.py`
+
+SQLite se utiliza como almacenamiento ligero, robusto y sin servidor.
+
+### **Características del modelo**
+
+| Campo          | Tipo     | Descripción                     |
+| -------------- | -------- | ------------------------------- |
+| humedad        | REAL     | Valor 0–100%                    |
+| lluvia         | REAL     | Intensidad 0–100%               |
+| inclinacion    | REAL     | Ángulo compuesto en grados      |
+| vibracion      | REAL     | Intensidad de vibración         |
+| fusion         | REAL     | Puntaje ponderado               |
+| alert_level    | TEXT     | Normal, Preventiva o Emergencia |
+| buzzer_enabled | INTEGER  | Control remoto                  |
+| buzzer_active  | INTEGER  | Estado físico                   |
+| timestamp      | DATETIME | Marca temporal                  |
+
+Esto permite auditoría, análisis local y trazabilidad completa.
+
+---
+
+## Visualización del Histórico - `view_db.py`
+
+El módulo permite inspeccionar la base directamente desde CLI.
+Genera una tabla en formato legible usando `tabulate`.
+
+Ejemplo:
+
+```txt
++------------+---------+--------+-------------+-----------+---------+--------------+-----------------+----------------+---------------------+
+| device_id  | humedad | lluvia | inclinacion | vibracion | fusion  | alert_level  | buzzer_enabled | buzzer_active | timestamp           |
+```
+
+Esta herramienta es clave para validación en campo.
+
+---
+
+## Forwarder hacia Ubidots - `ubidots_forwarder.py`
+
+Es el componente más crítico a nivel de nube.
+Su función es:
+1. Suscribirse a `localinfo` (datos desde ESP32).
+2. Publicar a Ubidots en `/v1.6/devices/{device_label}`.
+3. Recibir comandos de Ubidots y reenviarlos al ESP32.
+4. Solicitar predicción de IA mediante `airesponse.py`.
+
+### **Mapeo de datos enviado a Ubidots
+
+```python
+ubidots_payload = {
+    'humedad': data.get('humedad'),
+    'lluvia': data.get('lluvia'),
+    'inclinacion': data.get('inclinacion'),
+    'vibracion': data.get('vibracion'),
+    'fusion': data.get('fusion'),
+    'buzzer_enabled': boolean_map.get(data.get('buzzer_enabled'))
+}
+```
+### **Recepción de comandos desde Ubidots**
+
+Ubidots publica valores en:
+
+```bash
+/v1.6/devices/raspberry-pi-iot/buzzer_override/lv
+```
+El forwarder recibe el comando y lo reenvía al ESP32:
+
+```python
+control_topic = f"localcontrol/{device_id}"
+self.local_client.publish(control_topic, {"buzzer_enabled": True})
+```
+
+### Integración con IA - `airesponse.py`
+
+Al iniciar, el forwarder llama a Gemini:
+
+```python
+prob = ai_forecast()
+```
+
+Este valor es enviado a Ubidots como variable `forecast`.
+
+Esto añade un componente predictivo basado en condiciones climáticas reales.
+
+---
+
+## Sistema de Orquestación - `main.py`
+
+`main.py` inicia y supervisa:
+
+* Mosquitto broker
+* Local Subscriber
+* Ubidots Forwarder
+
+Proporciona:
+
+* Manejo de señales (SIGINT, SIGTERM)
+* Reinicio supervisado
+* Logs en tiempo real de cada proceso
+* Terminación segura
+
+Ejemplo de inicio de componente:
+
+```python
+self.start_component("Local Subscriber", "local_mqtt_subscriber.py")
+```
+
+---
+
+## Valor agregado del Sistema Global
+
+El sistema global proporciona:
+* Persistencia local sin dependencia de internet
+* Comunicación bidireccional con la nube
+* Supervisor modular que evita fallos silenciosos
+* Auditoría completa del histórico
+* Integración con IA para predicción
+* Trazabilidad de alarmas y controles remotos
+* Operación robusta en entornos rurales
 
 ---
 
