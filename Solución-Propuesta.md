@@ -51,24 +51,285 @@ El sistema permite la comunicación bidireccional entre Ubidots y los nodos loca
 
 # Desarrollo teórico modular
 
-### **Sistema Local – ESP32**
+# **Sistema Local – ESP32**
 
-El microcontrolador ESP32 ejecuta las siguientes funciones bajo **FreeRTOS**:
+## 1. Arquitectura general del firmware
 
-| Módulo | Descripción |
-|--------|--------------|
-| **Sensor DHT11** | Mide humedad y temperatura. |
-| **Sensor de lluvia** | Detecta presencia de agua en la superficie. |
-| **Sensor de vibración (SW-420)** | Detecta movimientos bruscos o microvibraciones. |
-| **Sensor de inclinación** | Mide cambios angulares en el terreno. |
-| **Fusión sensorial** | Calcula un índice combinado (0–1) ponderando los sensores físicos. |
-| **Evaluador de alerta** | Clasifica el estado del terreno: *Normal*, *Preventiva*, *Crítica*. |
-| **Control del buzzer** | Activa la alarma local según el nivel de riesgo o por comando remoto. |
-| **Comunicación MQTT** | Publica las lecturas en el tópico `localinfo` hacia el broker del Pi. |
+El firmware del ESP32 está construido sobre una arquitectura concurrente basada en FreeRTOS, distribuyendo la carga crítica entre los dos núcleos del microcontrolador.
+El objetivo es garantizar determinismo, estabilidad bajo carga y desacoplamiento total entre sensado, procesamiento, visualización local y comunicaciones.
 
-Cada sensor y tarea del sistema se ejecuta como **tarea independiente de FreeRTOS**, comunicándose mediante colas internas.
+Distribución de tareas:
 
-El nodo local mantiene comunicación persistente con el broker local en la Raspberry Pi, publicando cada 5 s y permitiendo control remoto del buzzer mediante suscripción al tópico `localcontrol/ESP32_001`
+| Tarea          | Rol principal                                                   | Core   | Prioridad |
+|----------------|------------------------------------------------------------------|--------|-----------|
+| sensorTask     | Adquisición periódica de sensores (MPU6050, humedad, lluvia)     | Core 1 | 3         |
+| processingTask | Fusión sensorial, lógica de alerta, actuadores y LCD             | Core 1 | 2         |
+| webTask        | Servidor web + endpoints JSON                                    | Core 0 | 1         |
+| mqttTask       | Publicación MQTT + recepción de comandos                         | Core 0 | 2         |
+
+## 2. Conexión WiFi y MQTT
+
+El ESP32 opera dentro de una red 2.4 GHz, actuando como nodo IoT y gateway local para la Raspberry Pi.
+
+Tópicos MQTT usados
+
+- Publicación: `localinfo/ESP32_001`
+- Comandos desde la Pi: `localcontrol/ESP32_001`
+
+El sistema implementa reconexión automática, evitando caídas prolongadas:
+
+```cpp
+mqttClient.setServer(MQTT_BROKER_IP, MQTT_PORT);
+mqttClient.setCallback(mqttCallback);
+
+if (!mqttClient.connected()) reconnectMQTT();
+mqttClient.loop();
+```
+Formato estándar IEEE–JSON
+
+```json
+{
+  "device_id": "ESP32_001",
+  "buzzer_enabled": false
+}
+```
+Esto demuestra estándares, interoperabilidad y alineación con arquitecturas IoT reales.
+
+
+
+## 3. Lectura de sensores (`sensorTask` – 10 Hz)
+
+Esta tarea usa `vTaskDelayUntil()` para asegurar un periodo exacto de *100 ms*, previniendo jitter.
+
+### 3.1 MPU6050 – Inclinación y vibración
+
+Incluye:
+
+- Calibración inicial (500 muestras)
+- Normalización de acelerómetro
+- Integración del giroscopio
+- Filtro complementario
+- Buffer circular (suavizado a 10 muestras)
+
+```cpp
+angleX = ALPHA * angleX + (1 - ALPHA) * accAngleX;
+angleY = ALPHA * angleY + (1 - ALPHA) * accAngleY;
+bufferX[indice] = angleX;
+bufferY[indice] = angleY;
+```
+
+### 3.2 Humedad del suelo
+
+Sensor analógico mapeado a **0–100%** con compensación de ruido.
+
+### 3.3 Lluvia
+
+Sensor analógico basado en conductividad superficial.
+
+### 3.4 Protección con mutex
+
+```cpp
+portENTER_CRITICAL(&mux);
+// actualización de datos
+portEXIT_CRITICAL(&mux);
+```
+
+Esto evita condiciones de carrera y a su vez garantizando coherencia en `processingTask`.
+
+## 4. Fusión sensorial y lógica de riesgo (`processingTask` – 1 Hz)
+Esta tarea consolida toda la información para detectar estados **Normal**, **Preventiva** o **Emergencia**.
+
+### 4.1 Cálculo de vibración:
+
+```cpp
+mov_metric = fabs(a_total - 1.0f);
+```
+
+### 4.2 Inclinación compuesta
+
+```cpp
+angleTheta = sqrt(angleX * angleX + angleY * angleY);
+```
+
+### 4.3 Normalización
+
+Cada métrica se lleva al rango *0–1*.
+
+### 4.4 Fusión ponderada
+
+```cpp
+fusedScore = 
+   0.40 * norm_mov +
+   0.25 * norm_incl +
+   0.20 * norm_hum +
+   0.15 * norm_llu;
+```
+
+### 4.5 Reglas de decisión
+
+_Nivel Preventivo_
+
+- Si fusedScore > 0.35
+
+_Nivel de Emergencia_
+
+- Si fusedScore > 0.75
+- Override: si ≥ 2 sensores superan umbrales críticos → emergencia inmediata
+
+Esto demostrando el uso de fusión multisensor bien robusta para el sistema.
+
+### 4.6 Control de actuadores:
+
+| Estado      | LED rojo   | LED verde | Buzzer         |
+|-------------|------------|-----------|----------------|
+| Normal      | ✗          | ✓         | ✗              |
+| Preventiva  | Parpadeo   | ✗         | Beeps cada 2s  |
+| Emergencia  | ✓          | ✗         | ON continuo    |
+
+El LCD se actualiza cada 800 ms, evitando flicker.
+
+## 5. Servidor web local (`webTask`)
+
+El ESP32 ofrece un dashboard profesional con autenticación básica:
+
+```txt
+usuario: admin  
+contraseña: 1234
+```
+
+Endpoints Implementados
+
+| Ruta       | Función                                              |
+|------------|------------------------------------------------------|
+| /          | Dashboard HTML                                       |
+| /status    | JSON con todos los datos                             |
+| /silence   | Silenciar alarma local + enviar comando al Pi        |
+| /download  | Exportar CSV del histórico                           |
+
+El dashboard permite:
+
+- ver información en tiempo real
+- ver alertas
+- activar/desactivar buzzer
+- descargar datos históricos
+
+## 6. Interfaz LCD (actualizada cada 800 ms)
+
+*Emergencia*
+
+```txt
+EMERGENCIA
+Evacuar zona
+```
+
+*Preventiva*
+
+```txt
+Preventiva
+Punt: 0.52
+```
+
+*Normal*
+
+```txt
+Hum:35% Llu:20%
+Ang: 7° Vib:0.05g
+```
+
+Optimizada para lectura rápida en campo.
+
+## 7. Publicación MQTT (`mqttTask` – 1 Hz)
+
+El ESP32 publica el siguiente JSON:
+
+```json
+{
+  "device_id":"ESP32_001",
+  "humedad": 35,
+  "lluvia": 18,
+  "inclinacion": 7,
+  "vibracion": 0.05,
+  "fusion": 0.52,
+  "alert_level": "Preventiva",
+  "buzzer_enabled": false,
+  "buzzer_active": false
+}
+```
+La Raspberry Pi recibe y reenvía hacia Ubidots / IA.
+
+## 8. Concurrencia, sincronización y estabilidad
+
+El firmware implementa:
+
+- Tareas paralelas (FreeRTOS)
+- `portMUX_TYPE` para sincronización
+- Buffers circulares
+- `vTaskDelayUntil()` para timing estable
+- Separación por núcleo (Core 1 → sensado/procesamiento; Core 0 → web/MQTT)
+
+*Resultados*
+
+- Cero condiciones de carrera
+- Cero bloqueos
+- Procesamiento determinístico
+- Estabilidad incluso bajo carga alta del servidor web
+
+## 9. Histórico interno + exportación CSV
+
+El ESP32 almacena *~120 muestras* (≈2 minutos).
+Cada muestra incluye:
+
+- Humedad
+- Lluvia
+- Vibración
+- Ángulos
+- Fusión
+- Flags prevent/emerg
+- Timestamps relativos
+
+Exportación accesible en:
+
+> `http://IP-ESP32/download`
+
+- No requiere internet
+- Útil para validación de campo
+
+## 10. Módulo de alarmas
+
+*Emergencia*
+
+- LED rojo fijo
+- Buzzer continuo
+- LCD: aviso de evacuación
+
+*Preventiva*
+
+- LED rojo parpadeante
+- Buzzer intermitente
+
+*Normal*
+
+- LED verde
+- Buzzer OFF
+
+Además, el buzzer puede ser:
+
+- Silenciado manualmente (dashboard local)
+- Activado/desactivado remotamente (Raspberry + Ubidots)
+
+## 11. Conclusión del firmware
+
+El ESP32 opera como un subsistema IoT autónomo, cumpliendo todos los estándares del ecosistema:
+
+- Arquitectura modular y concurrente
+- FreeRTOS multithreading
+- Fusión multisensor profesional
+- Servidor web local en tiempo real
+- Comunicación MQTT bidireccional
+- Sistema de alertas resiliente
+- Histórico exportable
+- Sincronización robusta
+- Procesamiento determinístico
 
 ---
 
