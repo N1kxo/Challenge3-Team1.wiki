@@ -92,3 +92,7 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 > [18] OASIS. (2019). MQTT Version 5.0: OASIS Standard.
 
 > [19] Sabatini, A. M. (2006). Quaternion-based extended Kalman filter for determining orientation by inertial and magnetic sensing. IEEE Transactions on Biomedical Engineering, 53(7), 1346–1356.
+
+> [20] Google AI Developers. (2025) Gemini API Reference, Google.
+
+
