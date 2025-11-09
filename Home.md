@@ -1,13 +1,16 @@
 Bienvenido a la documentación del Proyecto Monitor IoT de Taludes, desarrollado en el marco del Challenge IoT 2025-2 de la Facultad de Ingeniería de la Universidad de La Sabana.
 
 ## Contexto del Reto
-En la región Sabana Centro-Cundinamarca, eventos recientes de fuertes precipitaciones han provocado deslizamientos de tierra que afectaron viviendas, vías y dejaron numerosas familias damnificadas. Ante esta situación, se hace indispensable la detección temprana de inestabilidad en taludes para proteger vidas y minimizar daños.
+En 2025, en la región Sabana Centro-Cundinamarca, eventos recientes de fuertes precipitaciones han provocado deslizamientos de tierra que afectaron decenas de viviendas, vías y dejaron a más de 2,200 familias damnificadas. Ante esta situación, se hace indispensable un sistema de monitoreo y la detección temprana de inestabilidad en taludes para proteger vidas y minimizar daños.
 
 El reto consistió en diseñar un sistema IoT funcional capaz de:
 
 - Medir en tiempo real variables críticas: inclinación del talud, vibración, humedad del suelo y precipitación.
 - Combinar estas señales mediante una lógica de fusión ponderada para generar alertas válidas.
 - Emitir alertas locales inmediatas y mostrar información en un tablero web accesible a las autoridades locales dentro de la WLAN de la zona.
+- Integrar tecnología de IA para fortalecer las capacidades de predicción, análisis y respuesta ante posibles desplazamientos.
+- Transmitir datos desde un dispositivo IoT hacia un Gateway IoT mediante el protocolo MQTT, donde son almacenados y procesados localmente antes de ser enviados a la nube.
+- Publicar la información en una plataforma IoT en la nube, accesible de forma local y remota desde cualquier parte de Colombia.
 
 ## Objetivo de la Wiki
 Esta wiki documenta todo el proceso de desarrollo del prototipo funcional, incluyendo:
@@ -36,6 +39,9 @@ El prototipo utiliza un ESP32 como controlador principal, integrado con:
 - Servidor web embebido: dashboard con autenticación, histórico de datos y exportación CSV.
 - Arquitectura multitarea (FreeRTOS): tres tareas principales para sensado, procesamiento y servicio web, con mutex para protección de variables compartidas y gestión eficiente de la concurrencia.
 - Lógica de fusión: pondera señales de distintos sensores para generar alertas preventivas y de emergencia.
+- Gateway IoT (Raspberry Pi): gestiona la comunicación MQTT, almacena los datos en SQLite, y retransmite la información hacia la plataforma IoT en la nube (Ubidots).
+- Plataforma IoT en la nube: visualización global de datos, alertas y panel de control accesible para las autoridades.
+- Módulo de Inteligencia Artificial: integración con una API predictiva (Gemini) para emitir alertas anticipadas y recomendaciones preventivas.
 
 El sistema está diseñado para ser modular, escalable y autónomo, permitiendo monitoreo constante de taludes y facilitando la toma de decisiones rápidas por parte de las autoridades locales.
 
