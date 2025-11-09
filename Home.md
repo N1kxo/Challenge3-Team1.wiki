@@ -59,7 +59,7 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 * [Acta_de_Reunion_2.pdf]()
 * [Acta_de_Reunion_1.pdf]()
 
-#Declaración sobre el uso de herramientas de Inteligencia Artificial generativa
+# Declaración sobre el uso de herramientas de Inteligencia Artificial generativa
 
 En cumplimiento de las directrices establecidas para la elaboración de la documentación del proyecto, el equipo declara que durante la redacción de esta wiki se emplearon herramientas de Inteligencia Artificial generativa exclusivamente como apoyo en la formulación, estructuración y mejora estilística de los textos.
 
