@@ -59,6 +59,23 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 * [Acta_de_Reunion_2.pdf]()
 * [Acta_de_Reunion_1.pdf]()
 
+# Declaración sobre el uso de herramientas de Inteligencia Artificial generativa
+
+En cumplimiento de las directrices establecidas para la elaboración de la documentación del proyecto, el equipo declara que durante la redacción de esta wiki se emplearon herramientas de Inteligencia Artificial generativa exclusivamente como apoyo en la formulación, estructuración y mejora estilística de los textos.
+
+El contenido técnico relacionado con la arquitectura del sistema, desarrollo de código, integración de sensores, diseño con FreeRTOS, comunicaciones MQTT, implementación del gateway local, modelo en la nube, metodología de pruebas y análisis de resultados fue concebido, desarrollado y validado directamente por los integrantes del equipo. Las herramientas de IA no intervinieron en la toma de decisiones técnicas ni en la construcción del sistema.
+
+El uso de IA se limitó estrictamente a funciones de apoyo editorial, tales como:
+
+- Reformulación de párrafos para mayor claridad,
+
+- Verificación lingüística,
+
+- Estandarización de la estructura documental,
+
+- Asistencia en la redacción de secciones descriptivas no críticas.
+
+El equipo asume plena responsabilidad por el contenido técnico, los resultados y las conclusiones presentadas, garantizando que la documentación refleja fielmente el trabajo realizado en el marco del Challenge IoT 2025-2.
 
 # Referencias
 
