@@ -69,6 +69,9 @@ Se aplicaron los siguientes estándares:
 - **Buenas prácticas en sistemas embebidos**  
   Nombres descriptivos, separación de constantes, variables y funciones, comentarios en bloques críticos, y temporización basada en millis() en lugar de delay prolongado.
 
+- **Buenas prácticas en FreeRTOS**  
+  Modularidad, protección de variables compartidas mediante mutex y manejo de interrupciones.
+
 - **Documentación IEEE 829 para pruebas**  
   Protocolos estructurados con objetivos, metodología, casos de prueba, resultados y conclusiones.
 
@@ -76,13 +79,12 @@ Se aplicaron los siguientes estándares:
 
 ## Configuración Experimental
 
-Para la implementación física se utilizó **ESP32 Devkit V1** con:
+Para la implementación física se utilizó:
 
-- MPU6050  
-- Sensor de humedad HW-080  
-- Sensor de lluvia MH-RD  
-- LCD 16x2  
-- LEDs indicadores y buzzer  
+- ESP32 Devkit V1
+- Raspberri Pi
+- Sensores: MPU6050, HW-080, MH-RD
+- Actuadores: LCD 16x2, Buzzer, LEDs
 
 El código emplea FreeRTOS para multitarea:
 
@@ -94,6 +96,8 @@ Se utilizaron buffers circulares, filtros complementarios para MPU6050 y mutex p
 
 Los umbrales de alerta consideraron margen de error de los sensores para evitar falsas alarmas, y se definieron diferenciando condiciones preventivas y de emergencia.
 
+El sistema tiene como componente un gateway con la Raspberry Pi con mosquitto broker, script Python de almacenamiento SQLite, cliente MQTT para retransmisión a Ubidots.
+
 ---
 
 ## Resultados y Análisis
@@ -101,7 +105,9 @@ Los umbrales de alerta consideraron margen de error de los sensores para evitar 
 - Ángulo en reposo: error dentro de ±1°, consistente con especificaciones MPU6050.  
 - Filtro complementario permite recuperación rápida tras vibraciones bruscas.  
 - Sensor de humedad estable, con filtrado de ruido eléctrico.  
-- Alertas preventivas se activan con humedad o inclinación moderada; emergencias solo cuando exceden significativamente los límites.  
+- Alertas preventivas se activan con humedad o inclinación moderada; emergencias solo cuando exceden significativamente los límites. 
+- Publicación/suscripción confirmada entre los tres niveles (dispositivo ↔ gateway ↔ nube)
+- Ubidots reflejó correctamente las variables y alertas generadas localmente, incluyendo estados de emergencia.
 - El sistema demostró robustez y confiabilidad en detección temprana de condiciones de riesgo.
 
 ---
@@ -112,11 +118,15 @@ El equipo validó sistemáticamente el sistema en hardware real:
 
 - Pruebas unitarias e integración confirmaron la correcta operación de tareas FreeRTOS y lógica de fusión.  
 - Filtro complementario mejoró estimación de ángulo y mitigó drift.  
-- Umbrales diferenciados reforzaron la confiabilidad de alertas.  
+- Umbrales diferenciados reforzaron la confiabilidad de alertas.
+- Las pruebas modulares, entornos simulados y la implementación de logs permitieron un proceso continuo y con detección de errores tempranos.
+- Se logró correctamente la sincronización entre dispositivo, gateway y la nube.
 
 Limitaciones detectadas:
 
 - Vibraciones externas causaron falsas lecturas.  
 - Necesidad de calibraciones más finas y técnicas de filtrado adicionales.  
 
-Conclusión: el protocolo de pruebas demostró la viabilidad del sistema y permitió identificar áreas de mejora para aumentar confiabilidad en condiciones reales de emergencia.
+Conclusión:
+El protocolo de pruebas demostró una fiabilidad y viabilidad completa del sistema IoT, desde el sensado físico hasta la visualización de las variables en la nube, bajo condiciones simuladas y reales de emergencia. 
+
