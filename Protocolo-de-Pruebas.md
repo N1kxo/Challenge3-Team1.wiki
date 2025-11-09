@@ -1,33 +1,61 @@
-# Protocolo de Pruebas del Sistema de Monitoreo (ESP32 + MPU6050 + Sensores de Humedad y Lluvia + LCD)
+# Protocolo de Pruebas del Sistema IoT de Monitoreo y Predicción (ESP32 + MPU6050 + Sensores + Raspberry Pi + MQTT + Ubidots + IA)
 
-Este documento describe el proceso de pruebas del sistema de monitoreo basado en ESP32, que integra:
+Este documento describe el proceso de pruebas del sistema IoT basado en ESP32 y Raspberry Pi, que integra:
 
 - Sensor inercial MPU6050 (acelerómetro y giroscopio)  
 - Sensor de humedad de suelo HW-080  
 - Sensor de lluvia MH-RD  
 - Pantalla LCD 16x2  
 - Sistema de alertas mediante LEDs y buzzer  
-- Lógica de fusión de datos y multitarea con FreeRTOS  
+- Lógica de fusión de datos y multitarea con FreeRTOS 
+- Comunicación MQTT
+- Almacenamiento local
+- Visualizción web y plataforma IoT en la nube
 
 El objetivo es validar el funcionamiento de cada módulo, la integración de los componentes y la respuesta del sistema frente a condiciones preventivas y de emergencia.
 
 ---
 
+## Objetivo del Protocolo
+Validar lo siguiente:
+- La correcta lectura, procesamiento y envío de datos de sensores.
+- La comunicación estable entre dispositivo IoT, gateway local y plataforma cloud mediante MQTT.
+- La integridad del flujo de datos, la confiabilidad de las alertas y la capacidad del sistema para operar correctamente.
+- La interacción de todos los módulos bajo condiciones controladas y su respuesta frente a eventos críticos.
+
+---
+
 ## Metodología de Prueba
 
-El protocolo se diseñó con un enfoque incremental y modular, siguiendo buenas prácticas de ingeniería de software y sistemas embebidos:
+El protocolo se diseñó con un enfoque incremental y modular, siguiendo buenas prácticas de ingeniería de software y sistemas embebidos y validación de sistemas IoT:
 
-- **Pruebas individuales por módulo**  
-  Se validó cada sensor y actuador por separado con códigos mínimos de prueba antes de integrarlos al sistema principal.
+- **Pruebas individuales por módulo** 
+ 
+  Se validó el funcionamiento de cada sensor y actuador por separado con códigos mínimos de prueba antes de integrarlos al sistema principal midiendo valores de inclinación, vibración, humedad y lluvia.
 
 - **Pruebas de integración**  
+
   Se fueron añadiendo sensores, actuadores y la lógica de fusión progresivamente. Se monitoreó consumo de memoria, tiempos de ejecución y estabilidad de las tareas FreeRTOS.
 
-- **Pruebas en condiciones controladas**  
+- **Pruebas en condiciones controladas** 
+ 
   Se simularon escenarios de humedad e inclinación de manera artificial, con recipientes con diferentes niveles de agua, transportador y vibraciones controladas.  
 
 - **Validación de criterios de aceptación**  
+
   Los resultados se compararon contra los valores definidos en los umbrales de programación para alertas preventivas y de emergencia. Se documentaron coincidencias y discrepancias.
+
+- **Pruebas de comunicación MQTT**
+
+  Se configuró el broker Mosquitto, se emplearon mensajes de prueba entre el ESP32 y el gateway para verificar la publicación y suscripción con ayuda adicional de logs para monitorear posibles errores.
+  
+- **Pruebas en entorno simulado (sin Raspberry Pi física)**
+
+  Se creó un entorno simulado que replicara la funcionalidad de la Raspberry Pi ejecutando Mosquitto y SQLite en un computador, permitiendo validar el flujo MQTT completo.
+
+- **Prueba de Ubidots**
+
+  Se conectó el gateway a la plataforma Ubidtos verificando la correcta transmisión de las variables con distintos ensayos independientes de conexión antes de la integración final.
 
 ---
 
