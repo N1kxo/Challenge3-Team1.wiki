@@ -59,6 +59,22 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 * [Acta_de_Reunion_2.pdf]()
 * [Acta_de_Reunion_1.pdf]()
 
+# Nota sobre el uso de herramientas de IA generativa
+
+Para el desarrollo de esta wiki se utilizaron herramientas de Inteligencia Artificial generativa como apoyo en la redacción y organización del contenido.
+Su uso se limitó a:
+
+- Mejorar la claridad y coherencia de los textos,
+
+- Refinar explicaciones técnicas,
+
+- Estandarizar formatos de documentación,
+
+- Apoyar la verificación de conceptos relacionados con IoT, FreeRTOS, MQTT e integración cloud.
+
+Todas las decisiones de diseño, diagramas, código fuente, arquitectura, pruebas y resultados fueron desarrolladas, implementadas y validadas por el equipo.
+La IA actuó únicamente como herramienta de apoyo editorial, sin sustituir el criterio técnico ni el trabajo ingenieril realizado durante el proyecto.
+
 # Referencias
 
 > [1] Normas y estándares de cableado estructurado.
