@@ -57,7 +57,7 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 * [Acta_de_Reunion_3.pdf]()
 * [Acta_de_Reunion_2.pdf]()
-* [Acta_de_Reunion_1.pdf](Acta de Reunión No1 - Challenge 3.pdf)
+* [Acta_de_Reunion_1.pdf](https://github.com/N1kxo/Challenge3-Team1/blob/7ea1978c5547d65c9de88d0c8a52d96a7ed91765/Acta%20de%20Reuni%C3%B3n%20No1%20-%20Challenge%203.pdf)
 
 # Declaración sobre el uso de herramientas de Inteligencia Artificial generativa
 
