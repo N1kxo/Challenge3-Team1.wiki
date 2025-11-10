@@ -57,7 +57,7 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 * [Acta_de_Reunion_3.pdf]()
 * [Acta_de_Reunion_2.pdf]()
-* [Acta_de_Reunion_1.pdf]()
+* [Acta_de_Reunion_1.pdf](Acta de Reunión No1 - Challenge 3.pdf)
 
 # Declaración sobre el uso de herramientas de Inteligencia Artificial generativa
 
