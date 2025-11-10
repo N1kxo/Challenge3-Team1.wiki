@@ -51,7 +51,7 @@ Navega por las secciones de la wiki utilizando los enlaces anteriores para profu
 
 El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
-* [Enlace video Youtube]()
+* [Enlace video Youtube](https://youtu.be/B4qilMqNtDo)
 
 # Actas de reuniones
 
