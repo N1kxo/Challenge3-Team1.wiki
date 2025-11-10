@@ -61,35 +61,56 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 
 # Declaración sobre el uso de Inteligencia Artificial generativa
 
-Durante la elaboración de esta documentación se utilizaron herramientas de Inteligencia Artificial generativa para apoyar únicamente la redacción, organización y mejora de estilo de algunos apartados de la wiki.
-Las herramientas de IA no generaron código, no definieron la arquitectura del sistema, ni participaron en decisiones técnicas, de diseño o de validación.
+Durante la elaboración de esta documentación se utilizaron herramientas de Inteligencia Artificial generativa únicamente como apoyo en tareas de redacción, reorganización textual, actualización conceptual y mejora de estilo en algunos apartados de la wiki.
+La IA no generó código, no diseñó la arquitectura, no tomó decisiones técnicas, ni intervino en la validación de resultados del sistema.
 
 ## Secciones donde se utilizó IA generativa
 
-Se empleó IA para apoyar la redacción en las siguientes partes específicas:
+La IA se empleó exclusivamente con fines editoriales y de apoyo conceptual en las siguientes áreas:
 
-* Resumen del proyecto IoT: ajuste de redacción para mejorar claridad y coherencia narrativa.
-* Estructura de la documentación: reorganización textual y armonización del estilo.
-* Conclusiones y reflexiones: depuración del lenguaje, corrección gramatical y fortalecimiento de la cohesión entre párrafos.
-* Diagramas UML: Se utilizo
-* Presentación general del proyecto en la página Home: apoyo en redacción descriptiva y adaptación del tono institucional.
+### 1. Redacción y estructura documental
 
-En todos los casos, el contenido técnico original (arquitectura, estándares, diagramas UML, protocolos, diseño FreeRTOS, comunicaciones MQTT, integración con IA, gateway local, nube, base de datos, lógica de fusión, pruebas y resultados) fue elaborado íntegramente por el equipo de trabajo.
+* Resumen del proyecto IoT: ajustes de claridad, cohesión y narrativa.
+
+* Estructura de la documentación: reorganización textual y homogeneización del estilo.
+
+* Conclusiones y reflexiones: depuración del lenguaje, corrección gramatical y fortalecimiento de la cohesión entre ideas.
+
+* Página Home: adaptación a un tono institucional y mejora de la presentación general.
+
+### 2. Diagramas UML
+
+* Se utilizó IA para actualizar y mejorar la descripción textual asociada a los diagramas UML (caso de uso, actividades, secuencia y componentes), ajustándolos al alcance del Challenge actual.
+
+* Los diagramas fueron diseñados, estructurados y validados por el equipo, mientras que la IA únicamente apoyó la redacción explicativa.
+
+### 3. Protocolo de pruebas y análisis de resultados
+
+* Se solicitó apoyo solo para crear una base textual inicial que sirviera como punto de partida para:
+
+    * El Protocolo de Pruebas
+    * La sección de Resultados y Análisis
+
+* La IA ayudó a estructurar la narrativa, pero todas las pruebas, mediciones, tablas, capturas, análisis técnicos y conclusiones fueron elaborados por el equipo, utilizando datos reales de la implementación.
+
+En todos los casos, el contenido técnico (lógica FreeRTOS, sensores, fusión, MQTT, gateway, IA, base de datos, nube, seguridad, estándares y validación experimental) fue desarrollado íntegramente por el equipo.
 
 ## Soporte bibliográfico del uso de IA generativa
 
-De acuerdo con el requerimiento institucional, se incluyen los soportes bibliográficos que validan el uso de IA generativa como herramienta editorial:
+De acuerdo con el requerimiento institucional, se incluyen las referencias que describen formalmente las capacidades de los modelos utilizados como apoyo editorial:
 
 > [A1] OpenAI, ChatGPT Model Card — GPT-5, OpenAI, 2024.
+
 > [A2] OpenAI, “ChatGPT Usage Policies and Model Capabilities,” OpenAI Technical Documentation, 2024.
+
 > [A3] OpenAI, ChatGPT: Large Language Model for Assisted Writing, OpenAI Research Notes, 2024.
 
-Estos documentos respaldan el uso de IA como apoyo en tareas de redacción, reformulación textual y generación de contenido lingüístico.
+Estas referencias respaldan el uso de IA como herramienta lingüística y editorial en procesos de documentación académica.
 
-Declaración final
+## Declaración final
 
-El equipo asume plena responsabilidad sobre todo el contenido técnico y científico presentado en esta wiki.
-El uso de IA se limitó a funciones de apoyo editorial y no sustituyó el trabajo de diseño, análisis y validación realizado de manera autónoma durante el desarrollo del proyecto.
+El equipo asume plena responsabilidad sobre todo el contenido técnico, científico y experimental presentado en esta wiki.
+El uso de IA se limitó únicamente a funciones de apoyo editorial y conceptual, y no sustituyó el trabajo de diseño, desarrollo, implementación, pruebas ni análisis realizado por el equipo de manera autónoma.
 
 # Referencias
 
