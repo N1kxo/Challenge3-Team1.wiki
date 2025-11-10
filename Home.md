@@ -62,6 +62,7 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 # Declaración sobre el uso de Inteligencia Artificial generativa
 
 Durante la elaboración de esta documentación se utilizaron herramientas de Inteligencia Artificial generativa únicamente como apoyo en tareas de redacción, reorganización textual, actualización conceptual y mejora de estilo en algunos apartados de la wiki.
+
 La IA no generó código, no diseñó la arquitectura, no tomó decisiones técnicas, ni intervino en la validación de resultados del sistema.
 
 ## Secciones donde se utilizó IA generativa
@@ -99,11 +100,11 @@ En todos los casos, el contenido técnico (lógica FreeRTOS, sensores, fusión, 
 
 De acuerdo con el requerimiento institucional, se incluyen las referencias que describen formalmente las capacidades de los modelos utilizados como apoyo editorial:
 
-> [A1] OpenAI, ChatGPT Model Card — GPT-5, OpenAI, 2024.
+> [A1] OpenAI, GPT-5 Model Card. San Francisco, CA: OpenAI, 2024.
 
 > [A2] OpenAI, “ChatGPT Usage Policies and Model Capabilities,” OpenAI Technical Documentation, 2024.
 
-> [A3] OpenAI, ChatGPT: Large Language Model for Assisted Writing, OpenAI Research Notes, 2024.
+> [A3] OpenAI, ChatGPT: Large Language Model for Assisted Writing. OpenAI Research Notes, 2024.
 
 Estas referencias respaldan el uso de IA como herramienta lingüística y editorial en procesos de documentación académica.
 
