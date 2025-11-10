@@ -59,23 +59,37 @@ El siguiente video es un resumen de la funcionalidad del Dispositivo IoT
 * [Acta_de_Reunion_2.pdf](https://github.com/N1kxo/Challenge3-Team1/blob/7ea1978c5547d65c9de88d0c8a52d96a7ed91765/Acta%20de%20Reuni%C3%B3n%20No2%20-%20Challenge%203.pdf)
 * [Acta_de_Reunion_1.pdf](https://github.com/N1kxo/Challenge3-Team1/blob/7ea1978c5547d65c9de88d0c8a52d96a7ed91765/Acta%20de%20Reuni%C3%B3n%20No1%20-%20Challenge%203.pdf)
 
-# Declaración sobre el uso de herramientas de Inteligencia Artificial generativa
+# Declaración sobre el uso de Inteligencia Artificial generativa
 
-En cumplimiento de las directrices establecidas para la elaboración de la documentación del proyecto, el equipo declara que durante la redacción de esta wiki se emplearon herramientas de Inteligencia Artificial generativa exclusivamente como apoyo en la formulación, estructuración y mejora estilística de los textos.
+Durante la elaboración de esta documentación se utilizaron herramientas de Inteligencia Artificial generativa para apoyar únicamente la redacción, organización y mejora de estilo de algunos apartados de la wiki.
+Las herramientas de IA no generaron código, no definieron la arquitectura del sistema, ni participaron en decisiones técnicas, de diseño o de validación.
 
-El contenido técnico relacionado con la arquitectura del sistema, desarrollo de código, integración de sensores, diseño con FreeRTOS, comunicaciones MQTT, implementación del gateway local, modelo en la nube, metodología de pruebas y análisis de resultados fue concebido, desarrollado y validado directamente por los integrantes del equipo. Las herramientas de IA no intervinieron en la toma de decisiones técnicas ni en la construcción del sistema.
+## Secciones donde se utilizó IA generativa
 
-El uso de IA se limitó estrictamente a funciones de apoyo editorial, tales como:
+Se empleó IA para apoyar la redacción en las siguientes partes específicas:
 
-- Reformulación de párrafos para mayor claridad,
+* Resumen del proyecto IoT: ajuste de redacción para mejorar claridad y coherencia narrativa.
+* Estructura de la documentación: reorganización textual y armonización del estilo.
+* Conclusiones y reflexiones: depuración del lenguaje, corrección gramatical y fortalecimiento de la cohesión entre párrafos.
+* Diagramas UML: Se utilizo
+* Presentación general del proyecto en la página Home: apoyo en redacción descriptiva y adaptación del tono institucional.
 
-- Verificación lingüística,
+En todos los casos, el contenido técnico original (arquitectura, estándares, diagramas UML, protocolos, diseño FreeRTOS, comunicaciones MQTT, integración con IA, gateway local, nube, base de datos, lógica de fusión, pruebas y resultados) fue elaborado íntegramente por el equipo de trabajo.
 
-- Estandarización de la estructura documental,
+## Soporte bibliográfico del uso de IA generativa
 
-- Asistencia en la redacción de secciones descriptivas no críticas.
+De acuerdo con el requerimiento institucional, se incluyen los soportes bibliográficos que validan el uso de IA generativa como herramienta editorial:
 
-El equipo asume plena responsabilidad por el contenido técnico, los resultados y las conclusiones presentadas, garantizando que la documentación refleja fielmente el trabajo realizado en el marco del Challenge IoT 2025-2.
+> [A1] OpenAI, ChatGPT Model Card — GPT-5, OpenAI, 2024.
+> [A2] OpenAI, “ChatGPT Usage Policies and Model Capabilities,” OpenAI Technical Documentation, 2024.
+> [A3] OpenAI, ChatGPT: Large Language Model for Assisted Writing, OpenAI Research Notes, 2024.
+
+Estos documentos respaldan el uso de IA como apoyo en tareas de redacción, reformulación textual y generación de contenido lingüístico.
+
+Declaración final
+
+El equipo asume plena responsabilidad sobre todo el contenido técnico y científico presentado en esta wiki.
+El uso de IA se limitó a funciones de apoyo editorial y no sustituyó el trabajo de diseño, análisis y validación realizado de manera autónoma durante el desarrollo del proyecto.
 
 # Referencias
 
